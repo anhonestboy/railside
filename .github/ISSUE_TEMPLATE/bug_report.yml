@@ -1,0 +1,36 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Start `next dev` in …\n2. Open the Dev section\n3. …"
+  - type: input
+    id: version
+    attributes:
+      label: Railside version
+      placeholder: "0.1.0 (Settings → About)"
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac and macOS version
+      placeholder: "MacBook Pro M3 Pro, macOS 15.2"
+    validations:
+      required: true
+  - type: textarea
+    id: cli
+    attributes:
+      label: CLI output (if relevant)
+      description: Output of `railside ls`, `railside health` or `railside sensors`. Remove anything private.
+      render: console
