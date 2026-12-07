@@ -212,8 +212,11 @@ public final class PluginStore {
         if changed { UserDefaults.standard.set(alerted, forKey: Self.alertsKey) }
     }
 
-    /// UserNotifications needs a real app bundle (not `swift run`).
-    private static var canNotify: Bool { Bundle.main.bundleURL.pathExtension == "app" }
+    /// UserNotifications needs a real app bundle (not `swift run`). RAILSIDE_QUIET=1 turns them off
+    /// (screenshots, demos).
+    private static var canNotify: Bool {
+        Bundle.main.bundleURL.pathExtension == "app" && ProcessInfo.processInfo.environment["RAILSIDE_QUIET"] == nil
+    }
 
     private func notify(_ plugin: Plugin, _ evaluation: PluginEvaluation) {
         guard Self.canNotify else { return }

@@ -16,6 +16,10 @@ and there's nothing to sign or notarize.
     status.json     rewritten by the script on every run
 ```
 
+**Start from an example**: [examples/plugins](../examples/plugins) has ready-made plugins for Time
+Machine, disk space, Lightroom catalog backups, website uptime, GitHub Actions and Homebrew, a
+one-line installer, and a 5-minute tutorial.
+
 The folder name is the plugin id: lowercase letters, digits, `-` and `_`. Railside notices new,
 changed and removed folders within about 2 seconds (it polls file dates; scripts never have to
 notify it). Settings → Sections → Plugins → **Open folder** creates and opens the folder.

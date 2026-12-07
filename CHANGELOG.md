@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-07
+
 ### Added
 - Status plugins: an external script writes `status.json` in
   `~/Library/Application Support/Railside/Plugins/<id>/` and gets a section — ring, panel with
@@ -17,6 +19,9 @@ All notable changes to this project are documented here. The format follows
   command (Settings → Sections → Plugins to revoke). Opening apps or scripts needs permission too.
 - `railside status <plugin> --state …` writes a plugin's status atomically; `railside plugins`
   lists them.
+- Ready-made plugins in [examples/plugins](examples/plugins) — Time Machine, disk space, Lightroom
+  catalog backups, website uptime (with HTTPS certificate expiry), GitHub Actions, Homebrew — with a
+  one-line installer that schedules them with launchd, and a 5-minute tutorial.
 
 ### Fixed
 - Settings: "Aggiornamenti" wrapped onto two lines in the sidebar when an update was available.
@@ -67,7 +72,8 @@ First public release.
 - English and Italian localizations.
 - Homebrew formula and cask templates, CI and release workflows.
 
-[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/anhonestboy/railside/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/anhonestboy/railside/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/anhonestboy/railside/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/anhonestboy/railside/compare/v0.1.0...v0.1.1

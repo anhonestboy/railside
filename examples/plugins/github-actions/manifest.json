@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "GitHub Actions",
+  "symbol": "checkmark.seal",
+  "stale_after_hours": 2,
+  "actions": [
+    { "id": "refresh", "title": "Check now", "symbol": "arrow.clockwise",
+      "command": ["/bin/launchctl", "kickstart", "gui/{uid}/dev.railside.plugin.github-actions"] },
+    { "id": "actions", "title": "Open GitHub", "open": "https://github.com/" },
+    { "id": "edit", "title": "Edit repositories", "symbol": "pencil",
+      "reveal": "~/Library/Application Support/Railside/Plugins/github-actions/run.sh" }
+  ]
+}

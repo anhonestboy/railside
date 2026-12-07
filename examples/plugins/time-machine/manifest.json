@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "Time Machine",
+  "symbol": "clock.arrow.circlepath",
+  "stale_after_hours": 26,
+  "actions": [
+    { "id": "backup", "title": "Back up now", "symbol": "play.fill",
+      "command": ["/bin/zsh", "~/Library/Application Support/Railside/Plugins/time-machine/run.sh", "--backup"] },
+    { "id": "refresh", "title": "Check now", "symbol": "arrow.clockwise",
+      "command": ["/bin/launchctl", "kickstart", "gui/{uid}/dev.railside.plugin.time-machine"] },
+    { "id": "settings", "title": "Time Machine settings", "symbol": "gearshape",
+      "open": "x-apple.systempreferences:com.apple.Time-Machine-Settings.extension" }
+  ]
+}
