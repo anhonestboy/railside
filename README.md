@@ -71,7 +71,7 @@ Railside is distributed through Homebrew (it can't live on the App Store, see [H
 
 ```sh
 brew trust anhonestboy/tap            # Homebrew 7+: trust the tap once
-brew install anhonestboy/tap/railside # builds from source, needs Xcode 16+
+brew install anhonestboy/tap/railside # prebuilt on Apple Silicon (macOS 15+); Intel builds from source
 brew services start railside          # start now and at every login
 ```
 

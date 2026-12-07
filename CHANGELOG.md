@@ -23,7 +23,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 - Drag-to-install disk image (`Railside-x.y.z.dmg`) in every release.
-- Homebrew bottles for macOS 15+ (Apple Silicon and Intel): no Xcode needed to install.
+- Homebrew bottles for macOS 15+ on Apple Silicon: no Xcode needed to install (Intel Macs build
+  from source; the DMG is universal).
 
 ### Fixed
 - Tooltips with wrapping text were clipped at the top and bottom.
