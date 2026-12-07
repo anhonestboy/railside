@@ -96,7 +96,10 @@ public struct SettingsView: View {
                     HStack(spacing: 9) {
                         Image(systemName: item.symbol).font(.system(size: 12, weight: .semibold)).frame(width: 18)
                         Text(item.title).font(.system(size: 13, weight: .medium))
-                        Spacer()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .layoutPriority(1) // never wrap ("Aggiornamenti" + the update dot)
+                        Spacer(minLength: 4)
                         if item == .updates, UpdateCenter.shared.availableVersion != nil {
                             Circle().fill(Theme.purple).frame(width: 7, height: 7)
                         }
@@ -112,7 +115,7 @@ public struct SettingsView: View {
             Spacer()
         }
         .padding(.horizontal, 10)
-        .frame(width: 190)
+        .frame(width: 200)
         .background(Color.white.opacity(0.03))
     }
 }

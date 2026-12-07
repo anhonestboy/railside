@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Settings: "Aggiornamenti" wrapped onto two lines in the sidebar when an update was available.
+
 ## [0.1.3] — 2026-12-07
 
 ### Changed
