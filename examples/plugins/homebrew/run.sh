@@ -1,5 +1,4 @@
 #!/bin/zsh
-# railside-interval: 21600
 # Homebrew: how many formulae and apps have updates. `run.sh --upgrade` upgrades everything
 # (the "Upgrade all" button), showing progress in Railside while it runs.
 

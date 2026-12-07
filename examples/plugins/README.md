@@ -7,6 +7,7 @@ and a `manifest.json` (name, icon, buttons). They're plain zsh: read them, chang
 | | Example | What it watches | Runs every |
 |---|---|---|---|
 | <img src="../../docs/screenshots/plugins/photos.png" width="160"> | *(case study below)* | A weekly iCloud Photos export to an external disk | weekly |
+| | [`capture-one-backups`](capture-one-backups/run.sh) | Every Capture One catalog: Capture One's own backups and your clone/sync copy | 6 h |
 | <img src="../../docs/screenshots/plugins/lightroom.png" width="160"> | [`lightroom-backups`](lightroom-backups/run.sh) | When your Lightroom Classic catalog was last backed up, how big the previews are | 6 h |
 | <img src="../../docs/screenshots/plugins/disks.png" width="160"> | [`disk-space`](disk-space/run.sh) | Free space on every disk, and the disks that must be connected | 15 min |
 | <img src="../../docs/screenshots/plugins/tm.png" width="160"> | [`time-machine`](time-machine/run.sh) | The last Time Machine backup; a "Back up now" button | 1 h |
@@ -22,16 +23,14 @@ and a `manifest.json` (name, icon, buttons). They're plain zsh: read them, chang
 curl -fsSL https://raw.githubusercontent.com/anhonestboy/railside/main/examples/plugins/install.sh | zsh -s -- disk-space
 ```
 
-Replace `disk-space` with any example. Within a few seconds a new ring appears at the bottom of the
-rail (more plugins share it, as tabs). The installer only:
+Replace `disk-space` with any example. A new ring appears at the bottom of the rail (more plugins
+share it, as tabs). Open it and press **Allow and run**: from then on Railside runs the check on
+its schedule. If the check reads an external disk, macOS asks once whether Railside may access it.
 
-1. copies `manifest.json` and `run.sh` to `~/Library/Application Support/Railside/Plugins/<name>/`;
-2. writes `~/Library/LaunchAgents/dev.railside.plugin.<name>.plist`, which runs `run.sh` at login and
-   then every few minutes (the `# railside-interval:` line in `run.sh`);
-3. loads it with `launchctl`.
-
-Settings (which disks, which sites, which repositories) are at the top of the installed `run.sh`.
-Reinstalling keeps your `run.sh`; `--force` replaces it. To remove a plugin and its schedule:
+The installer only copies `manifest.json` and `run.sh` to
+`~/Library/Application Support/Railside/Plugins/<name>/` — no LaunchAgents, nothing else. Settings
+(which disks, which sites, which repositories) are at the top of the installed `run.sh`.
+Reinstalling keeps your `run.sh`; `--force` replaces it. To remove a plugin:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/anhonestboy/railside/main/examples/plugins/install.sh | zsh -s -- --uninstall disk-space
@@ -72,8 +71,7 @@ any example: it finds the CLI of the running app.
   "stale_after_hours": 1,
   "actions": [
     { "id": "open", "title": "Open DSM", "open": "http://nas.local:5000" },
-    { "id": "check", "title": "Check now",
-      "command": ["/bin/zsh", "~/Library/Application Support/Railside/Plugins/nas/run.sh"] }
+    { "id": "check", "title": "Check now", "command": ["/bin/zsh", "{dir}/run.sh"] }
   ]
 }
 ```
@@ -81,10 +79,17 @@ any example: it finds the CLI of the running app.
 `stale_after_hours` turns the ring orange if the check itself stops running. The first time you
 press a button that runs a command, Railside shows the exact command and asks for permission.
 
-**3. A schedule.** Copy any example's LaunchAgent (`~/Library/LaunchAgents/dev.railside.plugin.*.plist`
-after installing one) and change the label and path, or add the script to an existing job: cron,
-a backup tool's "run after" hook, a Shortcuts automation, Hazel, a CI step that runs on your Mac.
-Railside doesn't care who writes `status.json`.
+**3. A schedule.** Add one line to the manifest and Railside runs the script for you (after you
+allow it once in the panel):
+
+```json
+"schedule": { "command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 5 }
+```
+
+`{dir}` is the plugin's folder. Prefer this to launchd or cron: macOS blocks background jobs from
+external disks and the Photos library without telling you, while Railside gets a one-time prompt.
+Anything else can still write `status.json` — a backup tool's "run after" hook, a Shortcuts
+automation, Hazel, a CI step on your Mac. Railside doesn't care who writes it.
 
 ## Case study: a weekly iCloud Photos backup
 

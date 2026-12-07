@@ -1,5 +1,4 @@
 #!/bin/zsh
-# railside-interval: 300
 # Website uptime: is each site answering, how fast, and how many days its HTTPS certificate
 # has left. Your portfolio, your shop, your client's site.
 

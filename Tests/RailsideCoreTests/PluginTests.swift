@@ -187,3 +187,29 @@ private func plugin(_ status: PluginStatus?, staleAfterHours: Double? = 24) -> P
     #expect(Format.compactAge(5 * 3600) == "5h")
     #expect(Format.compactAge(3 * 86400) == "3d")
 }
+
+// MARK: - Schedules
+
+@Test func schedulesRunWhenDue() throws {
+    let manifest = try PluginStorage.decoder().decode(PluginManifest.self, from: Data("""
+    { "schedule": { "command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 60 } }
+    """.utf8))
+    let now = Date()
+    func plugin(_ status: PluginStatus?) -> Plugin {
+        Plugin(id: "p", directory: URL(fileURLWithPath: "/tmp/p"), manifest: manifest, status: status)
+    }
+    #expect(plugin(nil).scheduleIsDue(now: now, lastScheduledRun: nil))                                   // never ran
+    #expect(!plugin(PluginStatus(state: .ok, finishedAt: now - 600)).scheduleIsDue(now: now, lastScheduledRun: nil))
+    #expect(plugin(PluginStatus(state: .ok, finishedAt: now - 4000)).scheduleIsDue(now: now, lastScheduledRun: nil))
+    #expect(!plugin(PluginStatus(state: .ok, finishedAt: now - 4000)).scheduleIsDue(now: now, lastScheduledRun: now - 60))
+    #expect(!plugin(PluginStatus(state: .running, startedAt: now - 600)).scheduleIsDue(now: now, lastScheduledRun: nil))
+    #expect(plugin(PluginStatus(state: .running, startedAt: now - 7200)).scheduleIsDue(now: now, lastScheduledRun: nil)) // died
+    #expect(!Plugin(id: "q", directory: URL(fileURLWithPath: "/tmp/q")).scheduleIsDue(now: now, lastScheduledRun: nil))
+
+    // The schedule shares its permission with a button running the same command, and {dir} expands.
+    let scheduled = try #require(plugin(nil).scheduledAction)
+    let button = PluginAction(id: "refresh", title: "Check now", command: ["/bin/zsh", "{dir}/run.sh"])
+    #expect(scheduled.permissionKey(pluginID: "p") == button.permissionKey(pluginID: "p"))
+    #expect(scheduled.target(directory: "/Users/me/Plugins/p")
+            == .command(executable: URL(fileURLWithPath: "/bin/zsh"), arguments: ["/Users/me/Plugins/p/run.sh"]))
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Capture One backups",
+  "symbol": "camera.aperture",
+  "stale_after_hours": 30,
+  "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 360},
+  "actions": [
+    {"id": "refresh", "title": "Check now", "symbol": "arrow.clockwise", "command": ["/bin/zsh", "{dir}/run.sh"]},
+    {"id": "backups", "title": "Show backups", "reveal": "~/Library/Application Support/Capture One/Backups"},
+    {"id": "edit", "title": "Edit settings", "symbol": "pencil", "reveal": "{dir}/run.sh"}
+  ]
+}

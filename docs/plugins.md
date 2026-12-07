@@ -17,8 +17,8 @@ and there's nothing to sign or notarize.
 ```
 
 **Start from an example**: [examples/plugins](../examples/plugins) has ready-made plugins for Time
-Machine, disk space, Lightroom catalog backups, website uptime, GitHub Actions and Homebrew, a
-one-line installer, and a 5-minute tutorial.
+Machine, disk space, Capture One and Lightroom catalog backups, website uptime, GitHub Actions and
+Homebrew, a one-line installer, and a 5-minute tutorial.
 
 The folder name is the plugin id: lowercase letters, digits, `-` and `_`. Railside notices new,
 changed and removed folders within about 2 seconds (it polls file dates; scripts never have to
@@ -84,9 +84,10 @@ Without the CLI, `jq -n … > status.json.tmp && mv status.json.tmp status.json`
   "name": "Photo backup",
   "symbol": "photo.stack",
   "stale_after_hours": 192,
+  "schedule": { "command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 60 },
   "actions": [
     { "id": "run", "title": "Run now", "symbol": "play.fill",
-      "command": ["/bin/launchctl", "kickstart", "gui/{uid}/com.example.backup-photos"] },
+      "command": ["/bin/zsh", "{dir}/run.sh"] },
     { "id": "log", "title": "Open log", "open": "~/Library/Logs/backup-photos.log" },
     { "id": "dest", "title": "Show backup", "reveal": "/Volumes/Photos/backup" }
   ]
@@ -98,7 +99,8 @@ Without the CLI, `jq -n … > status.json.tmp && mv status.json.tmp status.json`
 | `name` | Section title. Defaults to the folder name. |
 | `symbol` | [SF Symbol](https://developer.apple.com/sf-symbols/) for the ring and the panel. |
 | `stale_after_hours` | No finished run for this long → orange, "No run for 9 d". A `running` status older than this → "the script may have stopped". This is how a scheduler that silently stopped becomes visible. |
-| `actions` | Buttons in the panel, each with exactly one of `command`, `open`, `reveal`. `~/` and `{uid}` are expanded. `"confirm": true` asks for a second click every time. |
+| `schedule` | A `command` Railside runs by itself every `every_minutes` (at least 1), once you allow it in the panel. It runs at launch if the last status is older than the interval, never twice at the same time, and waits while the plugin is `running`. |
+| `actions` | Buttons in the panel, each with exactly one of `command`, `open`, `reveal`. `~/`, `{uid}` and `{dir}` (the plugin's folder) are expanded. `"confirm": true` asks for a second click every time. A button with the same command as the schedule shares its permission. |
 | `id` | Optional; if present it must match the folder name. |
 
 Actions are read **only from the manifest**: `status.json` can never add or change them.
@@ -130,11 +132,14 @@ A plugin folder can ask Railside to run things, so:
   `~/Library/Logs/Railside/plugin-<id>-<action>.log`; a non-zero exit shows an error with
   **Open log**. Commands get `RAILSIDE_PLUGIN_ID` and `RAILSIDE_PLUGIN_DIR` in their environment,
   and `/opt/homebrew/bin` in `PATH`.
-- **Prefer starting the job the way the scheduler does.** A script launched by Railside runs as a
-  child of Railside, and macOS privacy checks (Photos library, external disks, Full Disk Access)
-  then apply to *Railside*. If the job is a LaunchAgent, use
-  `["/bin/launchctl", "kickstart", "gui/{uid}/<label>"]`: it runs exactly as it does on schedule,
-  with the same permissions.
+- **Why Railside runs the schedule** (instead of launchd or cron): macOS privacy protections
+  apply to whoever starts a script. A LaunchAgent running `/bin/zsh` gets "Operation not permitted"
+  on external disks, the Photos library or Documents, silently. A script started by Railside runs
+  as Railside's child, so macOS asks *once* ("Railside would like to access files on a removable
+  volume") and every plugin works. Railside is ad-hoc signed, so macOS may ask again after an update.
+- A job that already has its own scheduler (a LaunchAgent, a backup tool) can keep it and just
+  write `status.json`; its "Run now" button can start it the same way:
+  `["/bin/launchctl", "kickstart", "gui/{uid}/<label>"]`.
 - **`open`** is allowed without asking only for `http(s)` links, plain folders and documents that
   can't run code (text, logs, JSON, images, PDF, audio, video). Apps, scripts, `.command` files,
   packages and other URL schemes need the same permission as a command. **`reveal`** (show in

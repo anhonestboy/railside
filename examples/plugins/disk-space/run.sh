@@ -1,5 +1,4 @@
 #!/bin/zsh
-# railside-interval: 900
 # Disk space: free space on your Mac and on every external disk, and an alarm when a disk you
 # rely on (backup drive, photo archive) isn't connected.
 

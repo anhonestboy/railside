@@ -1,5 +1,4 @@
 #!/bin/zsh
-# railside-interval: 600
 # GitHub Actions: the latest workflow run of each repository, red as soon as one fails.
 # Needs the GitHub CLI, logged in: brew install gh && gh auth login
 

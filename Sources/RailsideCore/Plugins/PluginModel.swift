@@ -39,21 +39,46 @@ public struct PluginManifest: Codable, Sendable, Equatable {
     /// No new status for this long → the plugin turns orange ("no run for N hours").
     public var staleAfterHours: Double?
     public var actions: [PluginAction]?
+    /// A command Railside runs by itself every N minutes (after the user allowed it once).
+    public var schedule: PluginSchedule?
 
     enum CodingKeys: String, CodingKey {
-        case version, id, name, symbol, actions
+        case version, id, name, symbol, actions, schedule
         case staleAfterHours = "stale_after_hours"
     }
 
     public init(version: Int? = 1, id: String? = nil, name: String? = nil, symbol: String? = nil,
-                staleAfterHours: Double? = nil, actions: [PluginAction]? = nil) {
+                staleAfterHours: Double? = nil, actions: [PluginAction]? = nil, schedule: PluginSchedule? = nil) {
         self.version = version
         self.id = id
         self.name = name
         self.symbol = symbol
         self.staleAfterHours = staleAfterHours
         self.actions = actions
+        self.schedule = schedule
     }
+}
+
+/// `"schedule": { "command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 60 }`.
+///
+/// Railside runs it, not launchd, so macOS privacy permissions (external disks, Photos, Documents)
+/// are asked once for Railside instead of failing silently in a background job.
+public struct PluginSchedule: Codable, Sendable, Equatable {
+    public var command: [String]
+    public var everyMinutes: Double
+
+    enum CodingKeys: String, CodingKey {
+        case command
+        case everyMinutes = "every_minutes"
+    }
+
+    public init(command: [String], everyMinutes: Double) {
+        self.command = command
+        self.everyMinutes = everyMinutes
+    }
+
+    /// Never more often than once a minute.
+    public var interval: TimeInterval { max(1, everyMinutes) * 60 }
 }
 
 /// A button in the plugin's panel. Exactly one of `command`, `open`, `reveal`.
@@ -185,6 +210,24 @@ public struct Plugin: Sendable, Equatable, Identifiable {
 
     public var symbol: String { manifest?.symbol ?? "puzzlepiece.extension" }
     public var actions: [PluginAction] { manifest?.actions ?? [] }
+
+    /// The schedule as an action: same permission as a button running the same command.
+    public var scheduledAction: PluginAction? {
+        manifest?.schedule.map { PluginAction(id: "schedule", title: name, command: $0.command) }
+    }
+
+    /// Whether the schedule should run now: never ran in this session and the last status is older
+    /// than the interval (or missing), or the interval has passed since the last scheduled run.
+    public func scheduleIsDue(now: Date, lastScheduledRun: Date?) -> Bool {
+        guard let schedule = manifest?.schedule else { return false }
+        // Running (from the schedule or elsewhere): wait, unless it's been running for a whole interval.
+        if status?.state == .running, let started = status?.startedAt, now.timeIntervalSince(started) < schedule.interval {
+            return false
+        }
+        if let lastScheduledRun { return now.timeIntervalSince(lastScheduledRun) >= schedule.interval }
+        guard let last = status?.finishedAt ?? status?.startedAt else { return true }
+        return now.timeIntervalSince(last) >= schedule.interval
+    }
     public var statusURL: URL { directory.appendingPathComponent("status.json") }
     public var manifestURL: URL { directory.appendingPathComponent("manifest.json") }
 }

@@ -35,6 +35,8 @@ public final class PluginStore {
     @ObservationIgnored private var lastClock = Date()
     @ObservationIgnored private var processes: [String: Process] = [:]
     @ObservationIgnored private var alerted: [String: String]
+    /// Last time Railside started each plugin's schedule, in this session.
+    @ObservationIgnored private var lastScheduledRun: [String: Date] = [:]
     @ObservationIgnored private let notifier = PluginNotifier()
 
     private static let permissionsKey = "pluginPermissions"
@@ -80,6 +82,35 @@ public final class PluginStore {
             now = lastClock
             checkAlerts()
         }
+        runDueSchedules()
+    }
+
+    // MARK: - Schedules
+
+    /// A schedule runs only after the user allowed its command (the panel asks).
+    public func needsSchedulePermission(_ plugin: Plugin) -> Bool {
+        guard let action = plugin.scheduledAction else { return false }
+        return !isAllowed(action, of: plugin)
+    }
+
+    public func allowSchedule(of plugin: Plugin) {
+        guard let action = plugin.scheduledAction else { return }
+        allow(action, of: plugin)
+        runSchedule(of: plugin)
+    }
+
+    private func runDueSchedules() {
+        let date = Date()
+        for plugin in plugins where plugin.scheduleIsDue(now: date, lastScheduledRun: lastScheduledRun[plugin.id]) {
+            guard !needsSchedulePermission(plugin), !launched.contains(where: { $0.hasPrefix(plugin.id + "/") }) else { continue }
+            runSchedule(of: plugin)
+        }
+    }
+
+    private func runSchedule(of plugin: Plugin) {
+        guard let action = plugin.scheduledAction else { return }
+        lastScheduledRun[plugin.id] = Date()
+        perform(action, of: plugin)
     }
 
     private func apply(_ loaded: [Plugin]) {
@@ -98,7 +129,8 @@ public final class PluginStore {
     }
 
     public func isAllowed(_ action: PluginAction, of plugin: Plugin) -> Bool {
-        !action.requiresPermission() || permissions.contains(action.permissionKey(pluginID: plugin.id))
+        !action.requiresPermission(directory: plugin.directory.path)
+            || permissions.contains(action.permissionKey(pluginID: plugin.id))
     }
 
     public func allow(_ action: PluginAction, of plugin: Plugin) {
@@ -115,7 +147,7 @@ public final class PluginStore {
     public func perform(_ action: PluginAction, of plugin: Plugin) {
         guard isAllowed(action, of: plugin) else { return }
         actionErrors[plugin.id] = nil
-        switch action.target() {
+        switch action.target(directory: plugin.directory.path) {
         case .invalid(let reason):
             actionErrors[plugin.id] = ActionFailure(message: reason, log: nil)
         case .open(let url):

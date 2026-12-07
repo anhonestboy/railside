@@ -1,5 +1,4 @@
 #!/bin/zsh
-# railside-interval: 3600
 # Time Machine: when the last backup finished, and a warning when it's been too long
 # (stale_after_hours in manifest.json). `run.sh --backup` starts a backup now.
 

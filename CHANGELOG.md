@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] — 2026-12-07
+
+### Added
+- Plugins can declare a `schedule`: Railside runs the command every N minutes, after you allow it
+  once in the panel. macOS then asks once for access to external disks or Photos, instead of
+  silently blocking a background LaunchAgent ("Operation not permitted").
+- `{dir}` in plugin commands and paths expands to the plugin's folder.
+- `capture-one-backups` example: checks Capture One's own catalog backups and a clone/sync copy
+  of each catalog (Carbon Copy Cloner, ChronoSync, rsync…).
+
+### Changed
+- The examples' installer no longer creates LaunchAgents (and removes the ones it created before):
+  the examples use `schedule`.
+
 ## [0.2.0] — 2026-12-07
 
 ### Added
@@ -72,7 +86,8 @@ First public release.
 - English and Italian localizations.
 - Homebrew formula and cask templates, CI and release workflows.
 
-[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/anhonestboy/railside/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/anhonestboy/railside/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/anhonestboy/railside/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/anhonestboy/railside/compare/v0.1.1...v0.1.2

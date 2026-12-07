@@ -32,8 +32,9 @@ struct PluginModule: NotchModule {
             label = evaluation.lastRun.map { Format.compactAge(store.now.timeIntervalSince($0)) } ?? "—"
         }
 
+        let headline = store.needsSchedulePermission(plugin) ? L("Open to allow it to run.") : PluginText.headline(plugin, evaluation)
         var tooltip = [TooltipItem("\(plugin.name) · \(PluginText.stateLabel(evaluation.state))",
-                                   detail: PluginText.headline(plugin, evaluation), tint: tint)]
+                                   detail: headline, tint: tint)]
         if let lastRun = evaluation.lastRun {
             tooltip.append(TooltipItem(PluginText.lastRunLine(plugin, evaluation, now: store.now) ?? "",
                                        detail: lastRun.formatted(date: .abbreviated, time: .shortened)))
@@ -146,6 +147,13 @@ private struct PluginPanel: View {
             let evaluation = plugin.evaluate(now: store.now)
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 6) {
+                    if let scheduled = plugin.scheduledAction, store.needsSchedulePermission(plugin),
+                       let every = plugin.manifest?.schedule?.interval {
+                        PermissionCard(action: scheduled, directory: plugin.directory.path,
+                                       title: L("Allow “%@” to run this every %@?", plugin.name, Format.duration(every)),
+                                       cancel: nil,
+                                       allow: { store.allowSchedule(of: plugin) })
+                    }
                     StatusCard(plugin: plugin, evaluation: evaluation, now: store.now)
 
                     if let issues = plugin.status?.issues, !issues.isEmpty {
@@ -175,7 +183,7 @@ private struct PluginPanel: View {
                     if !plugin.actions.isEmpty {
                         SectionHeader(L("Actions"))
                         if let pending {
-                            PermissionCard(action: pending,
+                            PermissionCard(action: pending, directory: plugin.directory.path,
                                            cancel: { self.pending = nil },
                                            allow: {
                                                store.allow(pending, of: plugin)
@@ -353,15 +361,18 @@ private struct ActionButton: View {
 
 private struct PermissionCard: View {
     let action: PluginAction
-    let cancel: () -> Void
+    var directory: String = ""
+    var title: String? = nil
+    let cancel: (() -> Void)?
     let allow: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
-            Text(action.command != nil ? L("Allow “%@” to run this command?", action.title)
-                                       : L("Allow “%@” to open this?", action.title))
+            Text(title ?? (action.command != nil ? L("Allow “%@” to run this command?", action.title)
+                                                  : L("Allow “%@” to open this?", action.title)))
                 .font(.system(size: 12.5, weight: .semibold))
-            Text(verbatim: action.displayCommand())
+                .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: action.displayCommand(directory: directory))
                 .font(.system(size: 11, design: .monospaced))
                 .foregroundStyle(Theme.text)
                 .textSelection(.enabled)
@@ -374,7 +385,7 @@ private struct PermissionCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Spacer()
-                PillButton(title: L("Cancel"), action: cancel)
+                if let cancel { PillButton(title: L("Cancel"), action: cancel) }
                 Button(action: allow) {
                     Text(action.command != nil ? L("Allow and run") : L("Allow and open"))
                         .font(.system(size: 11, weight: .semibold))

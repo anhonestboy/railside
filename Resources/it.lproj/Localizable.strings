@@ -326,3 +326,5 @@
 "“%@” was stopped (signal %d)." = "“%@” è stato interrotto (segnale %d).";
 "In progress" = "In corso";
 "%@ (missing)" = "%@ (mancante)";
+"Allow “%@” to run this every %@?" = "Consentire a “%@” di eseguire questo comando ogni %@?";
+"Open to allow it to run." = "Aprilo per consentirgli di girare.";

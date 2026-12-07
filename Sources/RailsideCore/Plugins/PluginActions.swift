@@ -12,10 +12,11 @@ public enum PluginActionTarget: Equatable, Sendable {
 }
 
 public extension PluginAction {
-    /// Expands `~/` (at the start of an argument) and `{uid}` (anywhere), then validates.
-    func target(home: String = NSHomeDirectory(), uid: uid_t = getuid()) -> PluginActionTarget {
+    /// Expands `~/` (at the start of an argument), `{uid}` and `{dir}` (the plugin's folder), then validates.
+    func target(directory: String = "", home: String = NSHomeDirectory(), uid: uid_t = getuid()) -> PluginActionTarget {
         func expand(_ text: String) -> String {
             var text = text.replacingOccurrences(of: "{uid}", with: String(uid))
+                .replacingOccurrences(of: "{dir}", with: directory)
             if text == "~" { text = home } else if text.hasPrefix("~/") { text = home + text.dropFirst(1) }
             return text
         }
@@ -44,8 +45,8 @@ public extension PluginAction {
 
     /// Commands always need the user's permission. Opening things doesn't, unless the target could
     /// run code (an app, a script, a `.command` file, a package, an unknown URL scheme…).
-    func requiresPermission(home: String = NSHomeDirectory(), uid: uid_t = getuid()) -> Bool {
-        switch target(home: home, uid: uid) {
+    func requiresPermission(directory: String = "", home: String = NSHomeDirectory(), uid: uid_t = getuid()) -> Bool {
+        switch target(directory: directory, home: home, uid: uid) {
         case .command, .invalid: return true
         case .reveal: return false
         case .open(let url): return !PluginActionSafety.isHarmlessToOpen(url)
@@ -67,8 +68,8 @@ public extension PluginAction {
     }
 
     /// The command as the user should read it before allowing it (shell-style quoting).
-    func displayCommand(home: String = NSHomeDirectory(), uid: uid_t = getuid()) -> String {
-        switch target(home: home, uid: uid) {
+    func displayCommand(directory: String = "", home: String = NSHomeDirectory(), uid: uid_t = getuid()) -> String {
+        switch target(directory: directory, home: home, uid: uid) {
         case .command(let executable, let arguments):
             return ([executable.path] + arguments).map(PluginActionSafety.shellQuoted).joined(separator: " ")
         case .open(let url): return url.isFileURL ? url.path : url.absoluteString

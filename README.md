@@ -42,7 +42,7 @@ the notch grows into a panel, like the Dynamic Island. Hover a ring for details.
 | **Clipboard** | Searchable history of copied text and files, with pinning. Memory only, never written to disk; items from password managers are ignored. |
 | **Notes** | Quick notes, saved locally. |
 | **Tools** | Raycast-style: calculator (`15% × 80`, `sqrt(2)`, `2^10`), lorem ipsum, case/Base64/URL/JSON/hash transforms, UUIDs, Unix ↔ ISO timestamps. |
-| **Plugins** | Your own scripts as sections: a backup, a sync or a monitor writes a `status.json` and gets a ring, a panel with issues and how to fix them, buttons like "Run now", and a notification when it fails or stops running. No code is loaded. [Ready-made examples](examples/plugins): Time Machine, disk space, Lightroom backups, website uptime, GitHub Actions, Homebrew. |
+| **Plugins** | Your own scripts as sections: a backup, a sync or a monitor writes a `status.json` and gets a ring, a panel with issues and how to fix them, buttons like "Run now", and a notification when it fails or stops running. No code is loaded. [Ready-made examples](examples/plugins): Time Machine, disk space, Capture One and Lightroom backups, website uptime, GitHub Actions, Homebrew. |
 
 <p align="center">
   <img src="docs/screenshots/rail.png" width="300" alt="Rail with a tooltip">

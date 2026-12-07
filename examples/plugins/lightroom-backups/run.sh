@@ -1,5 +1,4 @@
 #!/bin/zsh
-# railside-interval: 21600
 # Lightroom Classic: when your catalog was last backed up, and how much space previews take.
 # A catalog holds every edit, rating and collection: losing it costs far more than a disk.
 
