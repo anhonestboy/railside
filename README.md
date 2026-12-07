@@ -17,14 +17,18 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/health.png" width="420" alt="Railside: system health panel">
-  <img src="docs/screenshots/dev.png" width="420" alt="Railside: dev servers and ports">
+  <img src="docs/screenshots/demo.gif" width="480" alt="Railside: hover a ring, open the panel, stop an idle dev server">
 </p>
 
 ## What it does
 
 A slim black rail lives on the edge of your screen. Each ring is a live metric; click one and
 the notch grows into a panel, like the Dynamic Island. Hover a ring for details.
+
+<p align="center">
+  <img src="docs/screenshots/health.png" width="420" alt="Railside: system health panel">
+  <img src="docs/screenshots/dev.png" width="420" alt="Railside: dev servers and ports">
+</p>
 
 | | |
 |---|---|
