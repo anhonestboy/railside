@@ -19,7 +19,6 @@ class Railside < Formula
   # Only needed when building from source; bottle users don't need Xcode.
   # (The Command Line Tools for macOS 27 lack the SwiftUI macro plugin, so full Xcode is required.)
   depends_on xcode: ["16.0", :build]
-  depends_on :macos
   depends_on macos: :sonoma
 
   def install

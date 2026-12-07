@@ -70,8 +70,9 @@ $ railside ports | top | health | sensors | ls --json
 Railside is distributed through Homebrew (it can't live on the App Store, see [How it works](#how-it-works)).
 
 ```sh
-brew install anhonestboy/tap/railside
-brew services start railside      # start now and at every login
+brew trust anhonestboy/tap            # Homebrew 7+: trust the tap once
+brew install anhonestboy/tap/railside # builds from source, needs Xcode 16+
+brew services start railside          # start now and at every login
 ```
 
 Or download `Railside-x.y.z.zip` from [Releases](https://github.com/anhonestboy/railside/releases).
