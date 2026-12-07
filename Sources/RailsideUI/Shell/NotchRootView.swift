@@ -33,6 +33,11 @@ public struct NotchRootView: View {
             ZStack(alignment: alignment) {
                 RailShape(flare: Metrics.railFlare, corner: expanded ? Metrics.expandedCorner : Metrics.railCorner)
                     .fill(Color.black)
+                    .overlay {
+                        if state.showsHolidayLights {
+                            HolidayLights(flare: Metrics.railFlare, corner: expanded ? Metrics.expandedCorner : Metrics.railCorner)
+                        }
+                    }
                     .scaleEffect(x: direction, y: 1)
                     .shadow(color: .black.opacity(expanded ? 0.38 : 0.22),
                             radius: expanded ? Metrics.expandedShadowRadius : Metrics.railShadowRadius,
@@ -106,10 +111,11 @@ public enum NotchLayout {
         let context = ModuleContext(store: store, state: state)
         let gaugeCount = state.railGauges(context).count
         let railHeight = Metrics.railHeight(gauges: max(gaugeCount, 1))
+        let lights = state.showsHolidayLights ? Metrics.lightsRoom : 0 // bulbs hang outside the notch
         if state.windowExpanded {
             return CGSize(width: Metrics.expandedWidth + Metrics.shadowInset,
                           height: max(railHeight, Metrics.expandedHeight) + Metrics.shadowInset * 2)
         }
-        return CGSize(width: Metrics.railWidth + Metrics.railShadowRoom, height: railHeight)
+        return CGSize(width: Metrics.railWidth + Metrics.railShadowRoom + lights / 4, height: railHeight + lights * 2)
     }
 }

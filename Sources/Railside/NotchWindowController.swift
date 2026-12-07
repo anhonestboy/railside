@@ -36,6 +36,8 @@ final class NotchWindowController {
     private let tooltips = TooltipController()
     private var awayTime: TimeInterval = 0
     private var edgeTime: TimeInterval = 0
+    private var ticks = 0
+    private var holidayLightsShown = false
     private(set) var isVisible = false
 
     private static let autoHideTick: TimeInterval = 0.05
@@ -110,6 +112,13 @@ final class NotchWindowController {
                                       edge: state.settings.edge, includeSide: !state.isExpanded && !state.isRailHidden,
                                       tick: Self.autoHideTick)
         if state.hoveredTooltipID != hovered { state.hoveredTooltipID = hovered }
+
+        // Once a minute: the holiday season may have started or ended (window needs room for bulbs).
+        ticks += 1
+        if ticks % 1200 == 1, state.showsHolidayLights != holidayLightsShown {
+            holidayLightsShown = state.showsHolidayLights
+            layout()
+        }
 
         autoHideTick()
     }

@@ -219,6 +219,14 @@ private struct RailPage: View {
             }
         }
         .onChange(of: settings.edge) { state.settingsChanged() }
+
+        SettingsCard {
+            SettingsRow(title: L("Holiday lights"), detail: L("Colored lights around the rail, from December 20 to January 7."),
+                        showsDivider: false) {
+                Toggle("", isOn: $settings.holidayLights).toggleStyle(.switch).tint(Theme.purple).labelsHidden()
+                    .onChange(of: settings.holidayLights) { state.settingsChanged() }
+            }
+        }
         .onChange(of: settings.screenID) { state.settingsChanged() }
 
         SettingsCard {

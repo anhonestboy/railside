@@ -61,6 +61,7 @@
 "clipboard" = "appunti";
 "Clipboard history" = "Cronologia appunti";
 "Collecting data…" = "Raccolta dati…";
+"Colored lights around the rail, from December 20 to January 7." = "Luci colorate attorno alla barra, dal 20 dicembre al 7 gennaio.";
 "Columns" = "Colonne";
 "Compressed" = "Compressa";
 "Confirm?" = "Confermi?";
@@ -122,6 +123,7 @@
 "Hide side rail" = "Nascondi barra laterale";
 "High temperature, possible throttling" = "Temperatura elevata, possibile throttling";
 "Hold ⌥ or click Edit to reorder · drop apps from the Finder to add them" = "Tieni premuto ⌥ o clicca Modifica per riordinare · trascina app dal Finder per aggiungerle";
+"Holiday lights" = "Luci di Natale";
 "Homebrew couldn't update Railside." = "Homebrew non è riuscito ad aggiornare Railside.";
 "How long the cursor is away before the rail hides." = "Quanto tempo il cursore resta lontano prima che la barra si nasconda.";
 "How long the cursor rests on the edge before the rail appears." = "Quanto tempo il cursore resta sul bordo prima che la barra compaia.";

@@ -16,6 +16,8 @@ All notable changes to this project are documented here. The format follows
   then relaunch. They don't ship the Sparkle updater.
 - A dot on the panel's gear and an "Update to x.y.z…" menu item when a new version is out.
 - `scripts/release.sh X.Y.Z`: tag, release, tap bump and bottles in one command.
+- 🎄 Holiday lights: old-fashioned colored bulbs around the notch from December 20 to January 7
+  (Settings → Side rail to turn them off; static with Reduce Motion).
 
 ## [0.1.1] — 2026-12-07
 

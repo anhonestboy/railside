@@ -85,6 +85,9 @@ enum Metrics {
     static let railShadowRoom: CGFloat = 16
     static let railShadowRadius: CGFloat = 5
 
+    /// Extra room around the collapsed rail while the holiday lights are on.
+    static let lightsRoom: CGFloat = 18
+
     static let handleWidth: CGFloat = 6
     static let handleHeight: CGFloat = 96
 

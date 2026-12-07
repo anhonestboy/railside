@@ -21,6 +21,7 @@ public final class NotchSettings {
         static let revealDelay = "revealDelay"
         static let hideDelay = "hideDelay"
         static let showOtherPorts = "showOtherPorts"
+        static let holidayLights = "holidayLights"
     }
 
     /// Choices offered in the menu, in seconds.
@@ -60,6 +61,11 @@ public final class NotchSettings {
         didSet { UserDefaults.standard.set(showOtherPorts, forKey: Key.showOtherPorts) }
     }
 
+    /// Seasonal easter egg: colored lights around the rail (December 20 – January 7).
+    public var holidayLights: Bool {
+        didSet { UserDefaults.standard.set(holidayLights, forKey: Key.holidayLights) }
+    }
+
     /// How long the cursor must be away from the rail before it slides out.
     public var hideDelay: Double {
         didSet { UserDefaults.standard.set(hideDelay, forKey: Key.hideDelay) }
@@ -75,6 +81,7 @@ public final class NotchSettings {
         hideDelay = defaults.object(forKey: Key.hideDelay) as? Double ?? 1
         // bool(forKey:) also parses "YES"/"NO" strings from launch arguments (-showOtherPorts NO).
         showOtherPorts = defaults.object(forKey: Key.showOtherPorts) == nil ? true : defaults.bool(forKey: Key.showOtherPorts)
+        holidayLights = defaults.object(forKey: Key.holidayLights) == nil ? true : defaults.bool(forKey: Key.holidayLights)
     }
 
     public static func label(seconds: Double) -> String {
