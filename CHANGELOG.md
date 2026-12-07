@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] — 2026-12-07
+
+### Added
+- Settings → Updates on both channels: automatic daily check (can be turned off), "Check now",
+  what's new, and a one-click update.
+- In-app updates for the DMG/zip build with Sparkle 2 (EdDSA-signed, no Apple Developer ID needed).
+- Homebrew builds check the tap's formula and update with `brew upgrade` in the background,
+  then relaunch. They don't ship the Sparkle updater.
+- A dot on the panel's gear and an "Update to x.y.z…" menu item when a new version is out.
+- `scripts/release.sh X.Y.Z`: tag, release, tap bump and bottles in one command.
+
 ## [0.1.1] — 2026-12-07
 
 ### Added
@@ -33,6 +44,7 @@ First public release.
 - English and Italian localizations.
 - Homebrew formula and cask templates, CI and release workflows.
 
-[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/anhonestboy/railside/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/anhonestboy/railside/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/anhonestboy/railside/releases/tag/v0.1.0

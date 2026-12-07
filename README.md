@@ -81,12 +81,16 @@ macOS blocks the first launch: open **System Settings → Privacy & Security** a
 **Open Anyway** — or run `xattr -dr com.apple.quarantine /Applications/Railside.app` once.
 Homebrew installs don't need this step.
 
+**Updates:** Settings → Updates checks for new versions on both channels. The DMG build updates
+itself (Sparkle, signed with EdDSA); the Homebrew build runs `brew upgrade` for you.
+
 **Shortcut:** <kbd>⌥</kbd><kbd>⌘</kbd><kbd>N</kbd> opens and closes the panel from any app.
 **Settings:** menu bar icon → Settings…, or the gear in the panel.
 
 ## Privacy
 
-Railside never connects to the network and has no telemetry. Everything it shows is read
+Railside has no telemetry and collects nothing. It goes online only to check for updates on
+GitHub (once a day, can be turned off in Settings → Updates). Everything it shows is read
 locally from your Mac. Clipboard history lives in memory only and skips anything password
 managers mark as concealed. Notes are stored in `~/Library/Application Support/Railside/`.
 
@@ -188,10 +192,16 @@ A new language is a new `.lproj` folder.
 
 ## Releasing
 
-1. Update `CHANGELOG.md`, push a tag `vX.Y.Z`. The release workflow builds a universal app and
-   publishes it; with Developer ID secrets it also signs and notarizes it.
-2. In the tap (`anhonestboy/homebrew-tap`), bump `Formula/railside.rb`
-   ([template](packaging/homebrew/railside-formula.rb)) to the new tag tarball; the tap's CI builds bottles.
+Add a `## [X.Y.Z]` section to `CHANGELOG.md`, commit, then:
+
+```sh
+scripts/release.sh X.Y.Z
+```
+
+It tags the version, waits for the release workflow (universal zip + DMG + Sparkle appcast signed
+with the `SPARKLE_ED_PRIVATE_KEY` secret), opens the formula bump in `anhonestboy/homebrew-tap`,
+waits for the bottles and publishes them. With Developer ID secrets the release is also signed and
+notarized. ([Formula template](packaging/homebrew/railside-formula.rb).)
 
 Homebrew disables unsigned *casks* but not *formulae*, so the formula + bottles route needs no paid
 Apple Developer account. A notarized cask ([template](packaging/homebrew/railside.rb)) can come later.

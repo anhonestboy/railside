@@ -28,7 +28,7 @@ public struct SettingsView: View {
     }
 
     enum Page: String, CaseIterable, Identifiable {
-        case general, rail, sections, about
+        case general, rail, sections, updates, about
         var id: Self { self }
 
         var title: String {
@@ -36,6 +36,7 @@ public struct SettingsView: View {
             case .general: L("General")
             case .rail: L("Side rail")
             case .sections: L("Sections")
+            case .updates: L("Updates")
             case .about: L("About")
             }
         }
@@ -45,6 +46,7 @@ public struct SettingsView: View {
             case .general: "gearshape"
             case .rail: "sidebar.right"
             case .sections: "square.stack.3d.up"
+            case .updates: "arrow.down.circle"
             case .about: "info.circle"
             }
         }
@@ -61,6 +63,7 @@ public struct SettingsView: View {
                     case .general: GeneralPage(settings: state.settings)
                     case .rail: RailPage(state: state, settings: state.settings)
                     case .sections: SectionsPage(layout: state.layout)
+                    case .updates: UpdatesPage(center: UpdateCenter.shared)
                     case .about: AboutPage()
                     }
                 }
@@ -94,6 +97,9 @@ public struct SettingsView: View {
                         Image(systemName: item.symbol).font(.system(size: 12, weight: .semibold)).frame(width: 18)
                         Text(item.title).font(.system(size: 13, weight: .medium))
                         Spacer()
+                        if item == .updates, UpdateCenter.shared.availableVersion != nil {
+                            Circle().fill(Theme.purple).frame(width: 7, height: 7)
+                        }
                     }
                     .foregroundStyle(selected ? Theme.text : Theme.muted)
                     .padding(.horizontal, 10)
@@ -375,8 +381,132 @@ private struct AboutPage: View {
         }
         SettingsCard {
             SettingsRow(title: L("Privacy"),
-                        detail: L("Railside never connects to the network and collects nothing. Everything it shows is read locally; clipboard history stays in memory."),
+                        detail: L("Railside collects nothing. It goes online only to check for updates on GitHub, and you can turn that off. Everything else is read locally; clipboard history stays in memory."),
                         showsDivider: false) { EmptyView() }
+        }
+    }
+}
+
+// MARK: - Updates
+
+private struct UpdatesPage: View {
+    @Bindable var center: UpdateCenter
+
+    var body: some View {
+        SettingsCard {
+            SettingsRow(title: "Railside \(center.currentVersion)", detail: channelDescription) { EmptyView() }
+            SettingsRow(title: L("Check for updates automatically"), detail: L("Once a day, in the background.")) {
+                Toggle("", isOn: $center.automaticallyChecks)
+                    .toggleStyle(.switch).tint(Theme.purple).labelsHidden()
+                    .disabled(!center.isAvailable)
+            }
+            SettingsRow(title: L("Check now"), detail: lastChecked, showsDivider: false) {
+                PillButton(title: L("Check now")) { center.checkNow() }
+                    .disabled(!center.isAvailable || center.status == .checking)
+                    .opacity(center.isAvailable ? 1 : 0.45)
+            }
+        }
+
+        if center.isAvailable {
+            statusCard
+        }
+
+        Text(L("Railside goes online only for this check (GitHub). With automatic checks off, it never connects unless you click Check now."))
+            .font(.system(size: 11.5))
+            .foregroundStyle(Theme.faint)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var isHomebrew: Bool {
+        if case .homebrew = center.channel { return true }
+        return false
+    }
+
+    private var channelDescription: String {
+        switch center.channel {
+        case .homebrew: L("Installed with Homebrew · updates with brew upgrade")
+        case .direct: L("Installed from the disk image · updates inside the app")
+        case .development: L("Development build · updates are disabled")
+        }
+    }
+
+    private var lastChecked: String {
+        guard let date = center.lastChecked else { return L("Not checked yet") }
+        return L("Last checked %@", date.formatted(.relative(presentation: .named)))
+    }
+
+    @ViewBuilder private var statusCard: some View {
+        switch center.status {
+        case .idle:
+            EmptyView()
+        case .checking:
+            statusRow(icon: nil, tint: Theme.muted, title: L("Checking for updates…"))
+        case .upToDate:
+            statusRow(icon: "checkmark.seal.fill", tint: Theme.green, title: L("Railside is up to date"))
+        case .available(let version, let notes):
+            SettingsCard {
+                HStack(spacing: 12) {
+                    Image(systemName: "arrow.down.circle.fill").font(.system(size: 26)).foregroundStyle(Theme.purple)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(L("Railside %@ is available", version)).font(.system(size: 13.5, weight: .semibold))
+                        if let notes {
+                            Link(L("What's new"), destination: notes).font(.system(size: 12)).foregroundStyle(Theme.link)
+                        }
+                    }
+                    Spacer()
+                    Button { center.install() } label: {
+                        Text(isHomebrew ? L("Update with Homebrew") : L("Install update…"))
+                            .font(.system(size: 12.5, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                            .background(Capsule().fill(Theme.purple))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(14)
+                if isHomebrew { manualCommand }
+            }
+        case .installing(let message):
+            statusRow(icon: nil, tint: Theme.muted, title: message)
+        case .failed(let message):
+            SettingsCard {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.orange)
+                    Text(message).font(.system(size: 12.5)).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                }
+                .padding(14)
+                if isHomebrew { manualCommand }
+            }
+        }
+    }
+
+    private var manualCommand: some View {
+        HStack(spacing: 8) {
+            Text(L("Or in Terminal:")).font(.system(size: 11.5)).foregroundStyle(Theme.muted)
+            Text(verbatim: HomebrewUpdateDriver.manualCommand)
+                .font(.system(size: 11.5, design: .monospaced))
+                .textSelection(.enabled)
+            Spacer()
+            CopyButton(text: HomebrewUpdateDriver.manualCommand)
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 12)
+    }
+
+    private func statusRow(icon: String?, tint: Color, title: String) -> some View {
+        SettingsCard {
+            HStack(spacing: 10) {
+                if let icon {
+                    Image(systemName: icon).font(.system(size: 18)).foregroundStyle(tint)
+                } else {
+                    ProgressView().controlSize(.small)
+                }
+                Text(title).font(.system(size: 13, weight: .medium))
+                Spacer()
+            }
+            .padding(14)
         }
     }
 }

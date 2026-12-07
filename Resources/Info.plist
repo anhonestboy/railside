@@ -27,6 +27,12 @@
     <string>__BUILD__</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
+    <key>SUFeedURL</key>
+    <string>https://github.com/anhonestboy/railside/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>d81+yRNZQ/8J1wbTevRUcF01zorOm2eY4yevjPJVBlw=</string>
+    <key>SUScheduledCheckInterval</key>
+    <integer>86400</integer>
     <key>LSUIElement</key>
     <true/>
     <key>LSApplicationCategoryType</key>

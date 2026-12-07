@@ -36,6 +36,11 @@ cp "$BIN_DIR/Railside" "$APP/Contents/MacOS/Railside"
 cp "$BIN_DIR/railside-cli" "$APP/Contents/Helpers/railside"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD/" Resources/Info.plist > "$APP/Contents/Info.plist"
 [[ -f Resources/AppIcon.icns ]] && cp Resources/AppIcon.icns "$APP/Contents/Resources/"
+# Sparkle (in-app updates of the DMG/zip build). Absent in Homebrew builds (RAILSIDE_NO_SPARKLE=1).
+if [[ -d "$BIN_DIR/Sparkle.framework" ]]; then
+  mkdir -p "$APP/Contents/Frameworks"
+  ditto "$BIN_DIR/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
+fi
 # Translations (English is the source language and needs no .lproj).
 for lproj in Resources/*.lproj; do
   [[ -d "$lproj" ]] && cp -R "$lproj" "$APP/Contents/Resources/"
@@ -46,6 +51,12 @@ echo "▸ Signing with: $IDENTITY"
 SIGN_ARGS=(--force --timestamp --options runtime --sign "$IDENTITY")
 [[ "$IDENTITY" == "-" ]] && SIGN_ARGS=(--force --sign -)
 codesign "${SIGN_ARGS[@]}" "$APP/Contents/Helpers/railside"
+if [[ -d "$APP/Contents/Frameworks/Sparkle.framework" ]]; then
+  # Nested helpers first (XPC services, Autoupdate, Updater.app), then the framework.
+  find "$APP/Contents/Frameworks/Sparkle.framework/Versions/B" \( -name "*.xpc" -o -name "*.app" -o -name "Autoupdate" \) -prune -print0 |
+    while IFS= read -r -d '' nested; do codesign "${SIGN_ARGS[@]}" "$nested"; done
+  codesign "${SIGN_ARGS[@]}" "$APP/Contents/Frameworks/Sparkle.framework"
+fi
 codesign "${SIGN_ARGS[@]}" "$APP"
 
 if [[ "${NO_ZIP:-0}" == "1" ]]; then

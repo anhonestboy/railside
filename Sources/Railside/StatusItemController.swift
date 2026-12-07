@@ -24,6 +24,14 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
 
+        if let version = UpdateCenter.shared.availableVersion {
+            let update = NSMenuItem(title: L("Update to %@…", version), action: #selector(openUpdates), keyEquivalent: "")
+            update.target = self
+            update.image = NSImage(systemSymbolName: "arrow.down.circle.fill", accessibilityDescription: nil)
+            menu.addItem(update)
+            menu.addItem(.separator())
+        }
+
         let panel = NSMenuItem(title: L("Open panel"), action: #selector(togglePanel), keyEquivalent: "n")
         panel.keyEquivalentModifierMask = [.command, .option]
         panel.target = self
@@ -55,6 +63,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     @objc private func openSettings() {
         state.openSettings()
     }
+
+    @objc private func openUpdates() {
+        state.openSettings(page: "updates")
+    }
 }
 
 /// The Settings window: a regular (activating) window, dark, with a transparent title bar.
@@ -68,6 +80,10 @@ final class SettingsWindowController {
     }
 
     func show(page: String? = nil) {
+        if let window, let page {
+            // Already open: jump to the requested page.
+            window.contentView = NSHostingView(rootView: SettingsView(state: state, initialPage: page))
+        }
         if window == nil {
             let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 720, height: 620),
                                   styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],

@@ -24,7 +24,7 @@ You need macOS 14+ and Xcode 16+. Grant your terminal Screen Recording if you wa
 - **No text captions on the rail.** Details go in the gauge tooltip.
 - **Strings:** wrap user-visible text in `L("English text")`, add the Italian translation to
   `Resources/it.lproj/Localizable.strings`, and make sure `python3 scripts/check-l10n.py it` passes.
-- **Privacy:** no network access, no telemetry. Don't persist anything sensitive (the clipboard
+- **Privacy:** no network access besides the update check, no telemetry. Don't persist anything sensitive (the clipboard
   history stays in memory on purpose).
 - **Safety:** only ever signal processes owned by the current user (`ProcessKiller` enforces it).
 - Zero compiler warnings (`swift build -c release`).

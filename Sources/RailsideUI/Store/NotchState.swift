@@ -40,7 +40,7 @@ public final class NotchState {
 
     @ObservationIgnored public var onLayoutChange: (() -> Void)?
     @ObservationIgnored public var onExpansionChange: ((Bool) -> Void)?
-    @ObservationIgnored public var onOpenSettings: (() -> Void)?
+    @ObservationIgnored public var onOpenSettings: ((String?) -> Void)?
 
     private static let settleDelay: Duration = .milliseconds(480)
     private static let frameDelay: Duration = .milliseconds(24)
@@ -55,9 +55,10 @@ public final class NotchState {
         onLayoutChange?()
     }
 
-    public func openSettings() {
+    /// `page`: "general", "rail", "sections", "updates", "about".
+    public func openSettings(page: String? = nil) {
         close()
-        onOpenSettings?()
+        onOpenSettings?(page)
     }
 
     // MARK: - Groups

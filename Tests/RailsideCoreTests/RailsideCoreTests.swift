@@ -199,3 +199,12 @@ func calculatorEvaluates(input: String, expected: Double) {
     #expect(DevServerMode.detect(arguments: [["npm run dev"], ["node", "/p/node_modules/vite/bin/vite.js"]]) == .dev)
     #expect(DevServerMode.detect(arguments: [["node", "/p/node_modules/.bin/next", "build"]]) == .build)
 }
+
+@Test func comparesVersions() {
+    #expect(VersionCompare.isNewer("0.1.2", than: "0.1.1"))
+    #expect(VersionCompare.isNewer("0.10.0", than: "0.9.3"))
+    #expect(VersionCompare.isNewer("1.0", than: "0.99.99"))
+    #expect(!VersionCompare.isNewer("0.1.1", than: "0.1.1"))
+    #expect(!VersionCompare.isNewer("0.1", than: "0.1.0"))
+    #expect(!VersionCompare.isNewer("0.1.0", than: "0.2"))
+}

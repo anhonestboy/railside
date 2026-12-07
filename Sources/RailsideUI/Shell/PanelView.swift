@@ -61,8 +61,16 @@ struct PanelContent: View {
                 .padding(.vertical, 1)
                 .background(RoundedRectangle(cornerRadius: 5).fill(Color.white.opacity(0.08)))
             Text(L("open/close"))
-            IconButton(symbol: "gearshape", help: L("Settings…")) { state.openSettings() }
-                .padding(.leading, 4)
+            let update = UpdateCenter.shared.availableVersion
+            IconButton(symbol: "gearshape", help: update.map { L("Update to %@…", $0) } ?? L("Settings…")) {
+                state.openSettings(page: update == nil ? nil : "updates")
+            }
+            .overlay(alignment: .topTrailing) {
+                if update != nil {
+                    Circle().fill(Theme.purple).frame(width: 7, height: 7).offset(x: 1, y: -1).allowsHitTesting(false)
+                }
+            }
+            .padding(.leading, 4)
         }
         .font(.system(size: 10.5))
         .foregroundStyle(Theme.faint)
