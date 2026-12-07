@@ -6,8 +6,12 @@ lang = sys.argv[1] if len(sys.argv) > 1 else "it"
 root = pathlib.Path(__file__).resolve().parent.parent
 keys = set()
 for f in (root / "Sources").rglob("*.swift"):
-    for m in re.finditer(r'\bL\("((?:[^"\\]|\\.)*)"', f.read_text()):
-        keys.add(m.group(1).encode().decode("unicode_escape") if "\\" in m.group(1) else m.group(1))
+    text = f.read_text()
+    found = [m.group(1) for m in re.finditer(r'\bL\("((?:[^"\\]|\\.)*)"', text)]
+    for m in re.finditer(r'\bLp\("((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)"', text):
+        found += [m.group(1), m.group(2)]
+    for key in found:
+        keys.add(key.encode().decode("unicode_escape") if "\\" in key else key)
 strings = (root / "Resources" / f"{lang}.lproj" / "Localizable.strings").read_text(encoding="utf-8")
 have = {m.group(1) for m in re.finditer(r'^"((?:[^"\\]|\\.)*)"\s*=', strings, re.M)}
 missing = sorted(keys - have)

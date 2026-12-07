@@ -85,7 +85,7 @@ struct NotesModule: NotchModule {
         let store = NotesStore.shared
         return [RailGauge(id: "notes", moduleID: id, symbol: symbol, value: 0,
                           label: "\(store.notes.count)", caption: L("notes"), tint: Theme.orange,
-                          tooltip: [TooltipItem(L("%ld notes", store.notes.count),
+                          tooltip: [TooltipItem(Lp("1 note", "%ld notes", store.notes.count),
                                                 detail: store.notes.first?.title, tint: Theme.orange)])]
     }
 
@@ -173,7 +173,7 @@ private struct NoteEditor: View {
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.card))
                 .onChange(of: text) { _, newValue in store.update(id, text: newValue) }
             HStack(spacing: 4) {
-                Text(L("%ld characters", text.count)).font(.system(size: 10.5)).foregroundStyle(Theme.faint)
+                Text(Lp("1 character", "%ld characters", text.count)).font(.system(size: 10.5)).foregroundStyle(Theme.faint)
                 Spacer()
                 CopyButton(text: text)
                 IconButton(symbol: "trash", help: L("Delete note"), tint: Theme.red) { store.delete(id) }

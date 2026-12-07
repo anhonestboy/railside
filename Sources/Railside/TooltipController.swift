@@ -8,7 +8,7 @@ import SwiftUI
 @MainActor
 final class TooltipController {
     private let window: NSPanel
-    private let hosting: NSHostingView<TooltipBubble>
+    private let hosting: NSHostingController<TooltipBubble>
     private var currentID: String?
     private var currentContent: TooltipContent?
     private var candidateID: String?
@@ -27,8 +27,9 @@ final class TooltipController {
         window.hidesOnDeactivate = false
         window.animationBehavior = .none
         window.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
-        hosting = NSHostingView(rootView: TooltipBubble(content: TooltipContent(items: []), arrow: .none))
-        window.contentView = hosting
+        hosting = NSHostingController(rootView: TooltipBubble(content: TooltipContent(items: []), arrow: .none))
+        hosting.sizingOptions = [] // we size the window ourselves, see `measure()`
+        window.contentView = hosting.view
     }
 
     /// Returns the id of the anchor under the mouse (for hover highlights), or nil.
@@ -76,11 +77,20 @@ final class TooltipController {
         })
     }
 
+    /// Natural width for short tooltips; long ones wrap at `maxWindowWidth` and grow in height.
+    /// (`fittingSize` reports the single-line height of wrapping text, which clipped bubbles.)
+    private func measure() -> CGSize {
+        let unbounded = CGFloat.greatestFiniteMagnitude
+        let natural = hosting.sizeThatFits(in: CGSize(width: unbounded, height: unbounded))
+        guard natural.width > TooltipBubble.maxWindowWidth else { return natural.rounded }
+        return hosting.sizeThatFits(in: CGSize(width: TooltipBubble.maxWindowWidth, height: unbounded)).rounded
+    }
+
     private func present(_ anchor: TooltipAnchor, host: NSWindow, edge: NotchEdge) {
         let side = anchor.content.placement == .side
         let arrow: TooltipArrow = side ? (edge == .right ? .trailing : .leading) : .none
         hosting.rootView = TooltipBubble(content: anchor.content, arrow: arrow)
-        let size = hosting.fittingSize
+        let size = measure()
         let margin = TooltipBubble.margin
         let screen = host.screen ?? NSScreen.main
         let visible = screen?.visibleFrame ?? .infinite
@@ -113,4 +123,8 @@ final class TooltipController {
         currentContent = anchor.content
         candidateID = nil
     }
+}
+
+private extension CGSize {
+    var rounded: CGSize { CGSize(width: width.rounded(.up), height: height.rounded(.up)) }
 }

@@ -119,7 +119,7 @@ struct ClipboardModule: NotchModule {
         return [RailGauge(id: "clipboard", moduleID: id, symbol: symbol,
                           value: Double(store.items.count) / Double(ClipboardStore.maxItems),
                           label: "\(store.items.count)", caption: L("clipboard"), tint: Theme.yellow,
-                          tooltip: [TooltipItem(L("%ld copied items", store.items.count),
+                          tooltip: [TooltipItem(Lp("1 copied item", "%ld copied items", store.items.count),
                                                 detail: store.items.first.map { String($0.preview.prefix(60)) }, tint: Theme.yellow)])]
     }
 

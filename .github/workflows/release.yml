@@ -67,7 +67,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          SHA=$(shasum -a 256 dist/Railside-$VERSION.zip | cut -d' ' -f1)
-          gh release create "$GITHUB_REF_NAME" dist/Railside-$VERSION.zip \
-            --title "Railside $VERSION" \
-            --notes "sha256: \`$SHA\` — update \`Casks/railside.rb\` in the tap with this value."
+          ZIP_SHA=$(shasum -a 256 "dist/Railside-$VERSION.zip" | cut -d' ' -f1)
+          DMG_SHA=$(shasum -a 256 "dist/Railside-$VERSION.dmg" | cut -d' ' -f1)
+          # Release notes: this version's CHANGELOG section + install instructions.
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          {
+            echo
+            echo "### Install"
+            echo
+            echo '- **Homebrew:** `brew trust anhonestboy/tap && brew install anhonestboy/tap/railside`'
+            echo "- **Disk image:** open \`Railside-$VERSION.dmg\` and drag Railside to Applications."
+            echo '  Not notarized yet: on first launch macOS blocks it — go to System Settings → Privacy & Security → **Open Anyway**,'
+            echo '  or run `xattr -dr com.apple.quarantine /Applications/Railside.app` once.'
+            echo
+            echo "sha256 · zip \`$ZIP_SHA\` · dmg \`$DMG_SHA\`"
+          } >> notes.md
+          gh release create "$GITHUB_REF_NAME" "dist/Railside-$VERSION.zip" "dist/Railside-$VERSION.dmg" \
+            --title "Railside $VERSION" --notes-file notes.md

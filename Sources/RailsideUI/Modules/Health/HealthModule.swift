@@ -81,7 +81,7 @@ private struct HealthView: View {
         let servers = snapshot.devServers
         if !servers.isEmpty {
             let memory = servers.reduce(UInt64(0)) { $0 + $1.memory }
-            parts.append(L("%ld dev servers · %@", servers.count, Format.bytes(memory)))
+            parts.append(servers.count == 1 ? L("1 dev server · %@", Format.bytes(memory)) : L("%ld dev servers · %@", servers.count, Format.bytes(memory)))
         }
         parts.append(L("Thermal state %@", snapshot.thermalLevel.label.lowercased()))
         return parts.joined(separator: " · ")

@@ -64,6 +64,25 @@ if [[ -n "${NOTARY_PROFILE:-}" && "$IDENTITY" != "-" ]]; then
   rm -f "$ZIP" && ditto -c -k --keepParent "$APP" "$ZIP"
 fi
 
+# Drag-to-install disk image: the app + a link to /Applications.
+DMG="$DIST/Railside-$VERSION.dmg"
+STAGE="$(mktemp -d)/Railside"
+mkdir -p "$STAGE"
+cp -R "$APP" "$STAGE/"
+ln -s /Applications "$STAGE/Applications"
+rm -f "$DMG"
+hdiutil create -quiet -volname "Railside $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+rm -rf "$(dirname "$STAGE")"
+if [[ "$IDENTITY" != "-" ]]; then
+  codesign --force --timestamp --sign "$IDENTITY" "$DMG"
+  if [[ -n "${NOTARY_PROFILE:-}" ]]; then
+    xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$DMG"
+  fi
+fi
+
 echo "▸ Done: $APP"
 echo "  zip:    $ZIP"
 echo "  sha256: $(shasum -a 256 "$ZIP" | cut -d' ' -f1)"
+echo "  dmg:    $DMG"
+echo "  sha256: $(shasum -a 256 "$DMG" | cut -d' ' -f1)"

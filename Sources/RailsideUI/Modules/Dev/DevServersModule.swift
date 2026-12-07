@@ -22,8 +22,8 @@ struct DevServersModule: NotchModule {
         guard !servers.isEmpty else { return TooltipItem(L("No dev servers running"), tint: Theme.teal) }
         let idle = servers.filter { $0.isIdle(at: now) }.count
         let ports = servers.flatMap(\.ports).prefix(4).map { ":\($0)" }.joined(separator: " ")
-        let detail = [ports.isEmpty ? nil : ports, idle > 0 ? L("%ld idle", idle) : nil].compactMap { $0 }.joined(separator: " · ")
-        return TooltipItem(L("%ld dev servers · %@", servers.count, Format.bytes(memory)),
+        let detail = [ports.isEmpty ? nil : ports, idle > 0 ? Lp("1 idle", "%ld idle", idle) : nil].compactMap { $0 }.joined(separator: " · ")
+        return TooltipItem(servers.count == 1 ? L("1 dev server · %@", Format.bytes(memory)) : L("%ld dev servers · %@", servers.count, Format.bytes(memory)),
                            detail: detail.isEmpty ? nil : detail, tint: Theme.teal)
     }
 

@@ -85,7 +85,7 @@ private struct SensorsView: View {
                     }
 
                     SectionHeader(title: L("CPU history")) {
-                        Text(L("%ld samples", context.store.temperatureHistory.values.count))
+                        Text(Lp("1 sample", "%ld samples", context.store.temperatureHistory.values.count))
                             .font(.system(size: 10.5)).foregroundStyle(Theme.faint)
                     }
                     Sparkline(values: context.store.temperatureHistory.values, tint: Theme.yellow, range: 30...100)

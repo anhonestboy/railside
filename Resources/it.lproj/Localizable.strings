@@ -21,8 +21,17 @@
 "%ld samples" = "%ld campioni";
 "+ %ld more" = "+ altri %ld";
 "+ − × ÷ ^ % mod · sqrt sin cos log ln · pi e" = "+ − × ÷ ^ % mod · sqrt sin cos log ln · pi e";
+"1 character" = "1 carattere";
+"1 copied item" = "1 elemento copiato";
+"1 dev server · %@" = "1 dev server · %@";
+"1 idle" = "1 inattivo";
 "1 idle dev server" = "1 dev server inattivo";
+"1 item" = "1 elemento";
+"1 item on the shelf" = "1 elemento sulla mensola";
+"1 note" = "1 nota";
+"1 pinned folder" = "1 cartella fissata";
 "1 process" = "1 processo";
+"1 sample" = "1 campione";
 "About" = "Informazioni";
 "active" = "attivo";
 "active · started %@ ago" = "attivo · avviato %@ fa";

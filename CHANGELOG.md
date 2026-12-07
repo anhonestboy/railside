@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] — 2026-12-07
+
+### Added
+- Drag-to-install disk image (`Railside-x.y.z.dmg`) in every release.
+- Homebrew bottles for macOS 15+ (Apple Silicon and Intel): no Xcode needed to install.
+
+### Fixed
+- Tooltips with wrapping text were clipped at the top and bottom.
+- Singular forms ("1 copied item", "1 note"…) in English and Italian.
+
 ## [0.1.0] — 2026-12-07
 
 First public release.
@@ -23,5 +33,6 @@ First public release.
 - English and Italian localizations.
 - Homebrew formula and cask templates, CI and release workflows.
 
-[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/anhonestboy/railside/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/anhonestboy/railside/releases/tag/v0.1.0

@@ -77,6 +77,8 @@ public enum TooltipArrow: Sendable { case none, leading, trailing }
 /// The bubble. Includes a transparent margin for its shadow (`TooltipBubble.margin`).
 public struct TooltipBubble: View {
     public static let margin: CGFloat = 10
+    /// Widest bubble (window size, margins included). Longer text wraps.
+    public static let maxWindowWidth: CGFloat = 330
 
     let content: TooltipContent
     let arrow: TooltipArrow
@@ -113,7 +115,6 @@ public struct TooltipBubble: View {
                     }
                 }
             }
-            .frame(maxWidth: 270, alignment: .leading)
             .padding(.horizontal, 11)
             .padding(.vertical, isSimple ? 6 : 9)
             .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Theme.tooltip))
@@ -123,7 +124,6 @@ public struct TooltipBubble: View {
         .compositingGroup()
         .shadow(color: .black.opacity(0.35), radius: 7, y: 3)
         .padding(Self.margin)
-        .fixedSize()
         .environment(\.colorScheme, .dark)
     }
 }

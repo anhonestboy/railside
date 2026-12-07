@@ -46,7 +46,7 @@ struct FoldersModule: NotchModule {
     func gauges(_ context: ModuleContext) -> [RailGauge] {
         [RailGauge(id: "folders", moduleID: id, symbol: symbol, value: 0,
                    label: "\(FolderStore.shared.folders.count)", caption: L("folders"), tint: Theme.blue,
-                   tooltip: [TooltipItem(L("%ld pinned folders", FolderStore.shared.folders.count), tint: Theme.blue)])]
+                   tooltip: [TooltipItem(Lp("1 pinned folder", "%ld pinned folders", FolderStore.shared.folders.count), tint: Theme.blue)])]
     }
 
     func content(_ context: ModuleContext) -> AnyView {

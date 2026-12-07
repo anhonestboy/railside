@@ -75,9 +75,11 @@ brew install anhonestboy/tap/railside # builds from source, needs Xcode 16+
 brew services start railside          # start now and at every login
 ```
 
-Or download `Railside-x.y.z.zip` from [Releases](https://github.com/anhonestboy/railside/releases).
-Until releases are notarized, macOS will block the first launch: run
-`xattr -dr com.apple.quarantine /Applications/Railside.app` once.
+Or download **`Railside-x.y.z.dmg`** from [Releases](https://github.com/anhonestboy/railside/releases)
+and drag Railside to Applications. Releases aren't notarized yet (no paid Apple Developer ID), so
+macOS blocks the first launch: open **System Settings → Privacy & Security** and click
+**Open Anyway** — or run `xattr -dr com.apple.quarantine /Applications/Railside.app` once.
+Homebrew installs don't need this step.
 
 **Shortcut:** <kbd>⌥</kbd><kbd>⌘</kbd><kbd>N</kbd> opens and closes the panel from any app.
 **Settings:** menu bar icon → Settings…, or the gear in the panel.

@@ -60,7 +60,7 @@ struct ShelfModule: NotchModule {
         let count = ShelfStore.shared.items.count
         return [RailGauge(id: "shelf", moduleID: id, symbol: symbol, value: min(1, Double(count) / 10),
                           label: "\(count)", caption: L("shelf"), tint: Theme.mint,
-                          tooltip: [TooltipItem(count == 0 ? L("Shelf is empty") : L("%ld items on the shelf", count),
+                          tooltip: [TooltipItem(count == 0 ? L("Shelf is empty") : Lp("1 item on the shelf", "%ld items on the shelf", count),
                                                 detail: L("Drop files on the rail to keep them handy"), tint: Theme.mint)])]
     }
 
@@ -78,7 +78,7 @@ private struct ShelfView: View {
             if store.items.isEmpty {
                 dropZone(large: true)
             } else {
-                SectionHeader(title: L("%ld items", store.items.count)) {
+                SectionHeader(title: Lp("1 item", "%ld items", store.items.count)) {
                     ConfirmButton(title: L("Clear"), confirmTitle: L("Confirm?")) { store.clear() }
                 }
                 ScrollView(showsIndicators: false) {

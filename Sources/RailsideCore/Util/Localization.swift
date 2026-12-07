@@ -63,6 +63,11 @@ public func L(_ key: String) -> String {
     return bundle.localizedString(forKey: key, value: key, table: nil)
 }
 
+/// Singular/plural: `Lp("1 note", "%ld notes", count)`. Both keys are translated separately.
+public func Lp(_ one: String, _ other: String, _ count: Int) -> String {
+    count == 1 ? L(one) : L(other, count)
+}
+
 /// Localized format string, e.g. `L("%ld processes", count)`.
 public func L(_ key: String, _ arguments: CVarArg...) -> String {
     String(format: L(key), arguments: arguments)
