@@ -61,7 +61,7 @@ public final class NotchSettings {
         didSet { UserDefaults.standard.set(showOtherPorts, forKey: Key.showOtherPorts) }
     }
 
-    /// Seasonal easter egg: colored lights around the rail (December 20 – January 7).
+    /// Seasonal easter egg: colored lights around the rail (December 1 – January 7).
     public var holidayLights: Bool {
         didSet { UserDefaults.standard.set(holidayLights, forKey: Key.holidayLights) }
     }

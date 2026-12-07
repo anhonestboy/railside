@@ -208,3 +208,16 @@ func calculatorEvaluates(input: String, expected: Double) {
     #expect(!VersionCompare.isNewer("0.1", than: "0.1.0"))
     #expect(!VersionCompare.isNewer("0.1.0", than: "0.2"))
 }
+
+@Test func holidaySeasonRunsFromDecember1ToJanuary7() {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "UTC")!
+    func day(_ month: Int, _ day: Int) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 12))!
+    }
+    #expect(!HolidaySeason.isActive(on: day(11, 30), calendar: calendar))
+    #expect(HolidaySeason.isActive(on: day(12, 1), calendar: calendar))
+    #expect(HolidaySeason.isActive(on: day(12, 31), calendar: calendar))
+    #expect(HolidaySeason.isActive(on: day(1, 7), calendar: calendar))
+    #expect(!HolidaySeason.isActive(on: day(1, 8), calendar: calendar))
+}

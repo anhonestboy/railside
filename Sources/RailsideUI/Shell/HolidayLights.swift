@@ -1,16 +1,5 @@
 import SwiftUI
 
-/// Seasonal easter egg: a string of big, old-fashioned colored bulbs around the notch,
-/// from December 20 to January 7. Can be turned off in Settings → Side rail.
-public enum HolidaySeason {
-    public static func isActive(on date: Date = Date(), calendar: Calendar = .current) -> Bool {
-        if ProcessInfo.processInfo.environment["RAILSIDE_HOLIDAY"] != nil { return true } // dev: force it
-        let parts = calendar.dateComponents([.month, .day], from: date)
-        guard let month = parts.month, let day = parts.day else { return false }
-        return (month == 12 && day >= 20) || (month == 1 && day <= 7)
-    }
-}
-
 /// Bulbs along the outline of a `RailShape` (not along the screen edge). Drawn in one `Canvas`
 /// that redraws once per step: lights "chase" like real ones, with no continuous animation.
 struct HolidayLights: View {

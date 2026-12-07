@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Holiday lights now run from December 1 to January 7.
+
 ## [0.1.2] — 2026-12-07
 
 ### Added

@@ -96,7 +96,7 @@ public final class NotchState {
         }
     }
 
-    /// Christmas lights around the notch: the user's setting and the season (Dec 20 – Jan 7).
+    /// Christmas lights around the notch: the user's setting and the season (Dec 1 – Jan 7).
     public var showsHolidayLights: Bool {
         settings.holidayLights && HolidaySeason.isActive()
     }
