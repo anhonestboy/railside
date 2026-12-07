@@ -42,6 +42,7 @@ the notch grows into a panel, like the Dynamic Island. Hover a ring for details.
 | **Clipboard** | Searchable history of copied text and files, with pinning. Memory only, never written to disk; items from password managers are ignored. |
 | **Notes** | Quick notes, saved locally. |
 | **Tools** | Raycast-style: calculator (`15% × 80`, `sqrt(2)`, `2^10`), lorem ipsum, case/Base64/URL/JSON/hash transforms, UUIDs, Unix ↔ ISO timestamps. |
+| **Plugins** | Your own scripts as sections: a backup, a sync or a monitor writes a `status.json` and gets a ring, a panel with issues and how to fix them, buttons like "Run now", and a notification when it fails or stops running. No code is loaded — see [docs/plugins.md](docs/plugins.md). |
 
 <p align="center">
   <img src="docs/screenshots/rail.png" width="300" alt="Rail with a tooltip">
@@ -66,7 +67,8 @@ storefront       Next.js dev  :3000   1.8 GB   4%    36540  npm run dev
 admin-dashboard  Vite dev     :5173   410 MB   0%    36542  npm run dev
 
 $ railside kill 3000     # stops the whole process tree
-$ railside ports | top | health | sensors | ls --json
+$ railside ports | top | health | sensors | plugins | ls --json
+$ railside status backup --state ok --summary "312 new photos"   # feed a status plugin
 ```
 
 ## Install
@@ -156,6 +158,7 @@ Sources/
     System/            CPU, memory, swap, pressure, sensors, SMC, battery, disk
     Health/            explainable health score + suggestions
     Tools/             calculator, lorem ipsum, text transforms, timestamps
+    Plugins/           status plugins: manifest/status model, loading, action safety
     Util/              formatting, localization
     SystemSampler      one actor, one pass over the system → SystemSnapshot
   RailsideUI/          SwiftUI
@@ -163,7 +166,8 @@ Sources/
     Store/             MonitorStore (sampling), NotchState (expansion), ModuleLayout (sections), settings
     Shell/             the morphing notch, rail, panel, group tabs
     Components/        theme, motion tokens, tooltips, shared controls
-    Modules/           Health, Dev, Processes, Sensors, Apps, Folders, Shelf, Clipboard, Notes, Tools
+    Modules/           Health, Dev, Processes, Sensors, Apps, Folders, Shelf, Clipboard, Notes, Tools,
+                       and the generic Plugins section
     Settings/          the Settings window
   Railside/            AppKit host: non-activating NSPanel on the screen edge, hotkey, menu, tooltips
   RailsideCLI/         the `railside` command
@@ -182,7 +186,8 @@ struct DockerModule: NotchModule {
 }
 ```
 
-Register it in `ModuleRegistry.builtIn` and give it a default slot in `ModuleLayout.defaultItems`
+A section that only reports on an external job doesn't need Swift at all: write a
+[status plugin](docs/plugins.md). For everything else, register it in `ModuleRegistry.builtIn` and give it a default slot in `ModuleLayout.defaultItems`
 (users can then move, hide or join it in Settings). Read data from `context.store.snapshot`; add
 new readers to `SystemSampler` so everything is sampled once per tick. Put details in the gauge's
 `tooltip:` — the rail has no text captions.

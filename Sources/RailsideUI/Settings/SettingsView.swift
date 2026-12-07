@@ -292,6 +292,44 @@ private struct SectionsPage: View {
             Spacer()
             PillButton(title: L("Reset to defaults")) { layout.reset() }
         }
+
+        PluginsCard(store: PluginStore.shared)
+    }
+}
+
+/// Status plugins: where they live, how to write one, and the commands they're allowed to run.
+private struct PluginsCard: View {
+    let store: PluginStore
+
+    var body: some View {
+        SettingsCard {
+            SettingsRow(title: L("Plugins"),
+                        detail: Lp("1 plugin found. Scripts add sections by writing a status.json file.",
+                                   "%ld plugins found. Scripts add sections by writing a status.json file.",
+                                   store.plugins.count)) {
+                HStack(spacing: 6) {
+                    PillButton(title: L("How to")) {
+                        NSWorkspace.shared.open(URL(string: "https://github.com/anhonestboy/railside/blob/main/docs/plugins.md")!)
+                    }
+                    PillButton(title: L("Open folder")) {
+                        let root = PluginStorage.root
+                        try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+                        NSWorkspace.shared.open(root)
+                        store.reloadNow()
+                    }
+                }
+            }
+            SettingsRow(title: L("Allowed commands"),
+                        detail: store.permissions.isEmpty
+                            ? L("Plugins ask before running a command for the first time.")
+                            : Lp("1 command allowed. Revoke to be asked again.", "%ld commands allowed. Revoke to be asked again.",
+                                 store.permissions.count),
+                        showsDivider: false) {
+                PillButton(title: L("Revoke all")) { store.revokeAllPermissions() }
+                    .disabled(store.permissions.isEmpty)
+                    .opacity(store.permissions.isEmpty ? 0.45 : 1)
+            }
+        }
     }
 }
 
@@ -299,6 +337,12 @@ private struct SectionRow: View {
     let layout: ModuleLayout
     let item: ModuleSlotItem
     let isFirst: Bool
+
+    /// A plugin whose folder isn't there right now keeps its slot until it comes back.
+    private var missingTitle: String {
+        guard item.id.hasPrefix(Plugin.moduleIDPrefix) else { return item.id }
+        return L("%@ (missing)", String(item.id.dropFirst(Plugin.moduleIDPrefix.count)))
+    }
 
     var body: some View {
         let module = ModuleRegistry.module(id: item.id)
@@ -311,10 +355,16 @@ private struct SectionRow: View {
             Image(systemName: module?.symbol ?? "square").font(.system(size: 12, weight: .semibold))
                 .frame(width: 18)
                 .foregroundStyle(item.visible ? Theme.text : Theme.faint)
-            Text(module?.title ?? item.id)
+            Text(module?.title ?? missingTitle)
                 .font(.system(size: 13))
-                .foregroundStyle(item.visible ? Theme.text : Theme.faint)
+                .foregroundStyle(item.visible && module != nil ? Theme.text : Theme.faint)
                 .lineLimit(1)
+            if item.id.hasPrefix(Plugin.moduleIDPrefix) {
+                Text(L("plugin")).font(.system(size: 9.5, weight: .semibold))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.horizontal, 5).padding(.vertical, 1.5)
+                    .background(Capsule().fill(Theme.card))
+            }
             Spacer()
             Button { layout.setJoinsPrevious(item.id, !item.joinsPrevious) } label: {
                 Image(systemName: item.joinsPrevious ? "link" : "link.badge.plus")
@@ -346,7 +396,7 @@ private struct RailPreview: View {
     let layout: ModuleLayout
 
     var body: some View {
-        let groups = layout.groups(of: ModuleRegistry.builtIn)
+        let groups = layout.groups(of: ModuleRegistry.all)
         VStack(spacing: 6) {
             Text(L("Preview").uppercased())
                 .font(.system(size: 9.5, weight: .semibold))

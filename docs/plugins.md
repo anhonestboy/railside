@@ -1,0 +1,161 @@
+# Status plugins
+
+A status plugin adds a section to Railside **without recompiling it**. An external script — a
+backup, a sync, a monitor — writes a small JSON file at the end of each run, and Railside shows it:
+a ring on the rail, a panel with what happened, what went wrong and how to fix it, and a few
+buttons ("Run now", "Open log").
+
+Plugins are **data only**. Railside never loads code from a plugin (no bundles, no dylibs, no
+JavaScript): one generic section reads the JSON and draws it. A broken plugin can't crash Railside,
+and there's nothing to sign or notarize.
+
+```
+~/Library/Application Support/Railside/Plugins/
+  backup-photos/
+    manifest.json   written once, by hand (optional)
+    status.json     rewritten by the script on every run
+```
+
+The folder name is the plugin id: lowercase letters, digits, `-` and `_`. Railside notices new,
+changed and removed folders within about 2 seconds (it polls file dates; scripts never have to
+notify it). Settings → Sections → Plugins → **Open folder** creates and opens the folder.
+
+## status.json
+
+```json
+{
+  "version": 1,
+  "state": "error",
+  "started_at": "2026-12-14T03:30:00+01:00",
+  "finished_at": "2026-12-14T04:02:11+01:00",
+  "summary": "312 new files · 7.8 TB free",
+  "items": [
+    { "label": "Library", "value": "46,838 photos, 312 new" },
+    { "label": "Shared albums", "value": "1,961, 0 new" }
+  ],
+  "issues": [
+    { "severity": "error", "message": "RAID not mounted",
+      "fix": "Turn the RAID on and press Run now" }
+  ]
+}
+```
+
+| Field | | |
+|---|---|---|
+| `state` | required | `ok`, `warning`, `error` or `running`. Anything else shows as "no status". |
+| `started_at`, `finished_at` | optional | ISO 8601 (with offset or `Z`, fractional seconds allowed) or Unix seconds. Leave `finished_at` out while running. |
+| `summary` | optional | One line, shown under the state and in the tooltip. |
+| `progress` | optional | `0…1`, only while `running`: fills the ring and a bar in the panel. |
+| `items` | optional | Label/value pairs: what the run did. |
+| `issues` | optional | `severity` (`error` — the default —, `warning`, `info`), `message`, and `fix`: how to solve it, in words. |
+
+Texts are shown as written: write them in the language you want to read.
+
+**Write it atomically** (temporary file + rename in the same folder) so Railside never reads half a
+file. The easiest way is the CLI, which does that for you:
+
+```sh
+railside status backup-photos --state running
+# … the backup …
+railside status backup-photos --state ok \
+  --summary "312 new files · 7.8 TB free" \
+  --item "Library=46,838 photos, 312 new" \
+  --item "Shared albums=1,961, 0 new"
+# or
+railside status backup-photos --state error \
+  --error "RAID not mounted" --fix "Turn the RAID on and press Run now"
+```
+
+`started_at` is kept from the previous `running` status and `finished_at` defaults to now.
+`railside status <id>` alone prints the current status, `railside plugins` lists every plugin with
+its state. The CLI is `railside` with Homebrew, or `/Applications/Railside.app/Contents/Helpers/railside`.
+
+Without the CLI, `jq -n … > status.json.tmp && mv status.json.tmp status.json` works too.
+
+## manifest.json
+
+```json
+{
+  "version": 1,
+  "name": "Photo backup",
+  "symbol": "photo.stack",
+  "stale_after_hours": 192,
+  "actions": [
+    { "id": "run", "title": "Run now", "symbol": "play.fill",
+      "command": ["/bin/launchctl", "kickstart", "gui/{uid}/com.example.backup-photos"] },
+    { "id": "log", "title": "Open log", "open": "~/Library/Logs/backup-photos.log" },
+    { "id": "dest", "title": "Show backup", "reveal": "/Volumes/Photos/backup" }
+  ]
+}
+```
+
+| Field | |
+|---|---|
+| `name` | Section title. Defaults to the folder name. |
+| `symbol` | [SF Symbol](https://developer.apple.com/sf-symbols/) for the ring and the panel. |
+| `stale_after_hours` | No finished run for this long → orange, "No run for 9 d". A `running` status older than this → "the script may have stopped". This is how a scheduler that silently stopped becomes visible. |
+| `actions` | Buttons in the panel, each with exactly one of `command`, `open`, `reveal`. `~/` and `{uid}` are expanded. `"confirm": true` asks for a second click every time. |
+| `id` | Optional; if present it must match the folder name. |
+
+Actions are read **only from the manifest**: `status.json` can never add or change them.
+
+## How Railside shows it
+
+- **Ring**: green (ok), orange (warning or stale), red (error), blue (running, filled by `progress`),
+  grey (no status yet). The label is the age of the last run (`5h`, `3d`) or the progress (`45%`);
+  the badge is the number of `error` issues. Hover for the summary and the date of the last run.
+- **Panel**: state, summary, last run and duration, then issues with their fix, details, actions.
+- **Notifications**: one when a plugin turns red or goes stale (the rail may be auto-hidden), not
+  repeated until the state changes again. Clicking it opens the plugin's panel.
+- **Sections**: plugins appear in Settings → Sections like any other section, and can be moved,
+  hidden or joined. The first plugin gets its own ring, later ones join it as tabs (so plugins don't
+  make the rail grow). A plugin whose folder is missing keeps its place, marked "(missing)", until
+  it's back.
+
+## Commands and safety
+
+A plugin folder can ask Railside to run things, so:
+
+- **Commands** run with `Process`, as an executable path plus arguments: **no shell**, no
+  interpolation. The first time, the panel shows the full command and asks **Allow and run**. The
+  permission is tied to the plugin and to the exact command: renaming the button keeps it, changing
+  the command asks again. Settings → Sections → Plugins → **Revoke all** forgets every permission.
+- **Commands run detached.** Railside starts them and doesn't wait: no timeout, so a 30-minute
+  backup is never killed. The result comes back through `status.json` (`running` → `ok`/`error`).
+  While the plugin is `running`, command buttons are disabled. Output goes to
+  `~/Library/Logs/Railside/plugin-<id>-<action>.log`; a non-zero exit shows an error with
+  **Open log**. Commands get `RAILSIDE_PLUGIN_ID` and `RAILSIDE_PLUGIN_DIR` in their environment,
+  and `/opt/homebrew/bin` in `PATH`.
+- **Prefer starting the job the way the scheduler does.** A script launched by Railside runs as a
+  child of Railside, and macOS privacy checks (Photos library, external disks, Full Disk Access)
+  then apply to *Railside*. If the job is a LaunchAgent, use
+  `["/bin/launchctl", "kickstart", "gui/{uid}/<label>"]`: it runs exactly as it does on schedule,
+  with the same permissions.
+- **`open`** is allowed without asking only for `http(s)` links, plain folders and documents that
+  can't run code (text, logs, JSON, images, PDF, audio, video). Apps, scripts, `.command` files,
+  packages and other URL schemes need the same permission as a command. **`reveal`** (show in
+  Finder) never runs anything and needs no permission.
+
+## Example: a weekly backup script
+
+```zsh
+#!/bin/zsh
+RAILSIDE=/opt/homebrew/bin/railside   # or /Applications/Railside.app/Contents/Helpers/railside
+$RAILSIDE status backup-photos --state running --quiet
+
+if [ ! -d /Volumes/Photos ]; then
+  $RAILSIDE status backup-photos --state error --quiet \
+    --error "Backup disk not connected" --fix "Connect the Photos disk and press Run now"
+  exit 1
+fi
+
+# … copy …
+
+$RAILSIDE status backup-photos --state ok --quiet \
+  --summary "$new new photos" --item "Library=$total photos" --item "Free space=$free"
+```
+
+## Not in scope (yet)
+
+Plugins with custom UI, code loaded at runtime, a marketplace, polling remote URLs (a future
+`status_url` field could cover it).

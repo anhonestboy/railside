@@ -1,14 +1,6 @@
 import Foundation
 import Observation
-
-/// One row of the "Sections" setting: a module, whether it's shown, and whether it shares
-/// the ring of the module above it.
-public struct ModuleSlotItem: Codable, Hashable, Identifiable, Sendable {
-    public var id: String
-    public var visible: Bool
-    /// Joined modules share one rail ring and appear as tabs in the panel.
-    public var joinsPrevious: Bool
-}
+import RailsideCore
 
 /// User-configurable order, visibility and grouping of the modules. Persisted in UserDefaults.
 @MainActor
@@ -42,12 +34,10 @@ public final class ModuleLayout {
             let disabled = Set(defaults.stringArray(forKey: "disabledModules") ?? [])
             for index in loaded.indices where disabled.contains(loaded[index].id) { loaded[index].visible = false }
         }
-        // Reconcile with the modules this build knows: drop unknown, append new ones.
-        let known = ModuleRegistry.builtIn.map(\.id)
-        loaded.removeAll { !known.contains($0.id) }
-        for id in known where !loaded.contains(where: { $0.id == id }) {
-            loaded.append(Self.defaultItems.first { $0.id == id } ?? ModuleSlotItem(id: id, visible: true, joinsPrevious: false))
-        }
+        // Reconcile with the modules this build knows. Plugin slots are kept even before the
+        // plugins are loaded, so their place survives a restart or a missing folder.
+        loaded = ModuleSlots.reconcile(loaded, builtIn: ModuleRegistry.builtIn.map(\.id), defaults: Self.defaultItems,
+                                       plugins: PluginStore.shared.plugins.map(\.moduleID))
         items = loaded
     }
 
@@ -73,8 +63,23 @@ public final class ModuleLayout {
     }
 
     public func reset() {
-        items = Self.defaultItems.filter { item in ModuleRegistry.builtIn.contains { $0.id == item.id } }
+        let builtIn = ModuleRegistry.builtIn.map(\.id)
+        items = ModuleSlots.reconcile(Self.defaultItems.filter { builtIn.contains($0.id) }, builtIn: builtIn,
+                                      defaults: Self.defaultItems, plugins: PluginStore.shared.plugins.map(\.moduleID))
         commit()
+    }
+
+    /// Plugins appeared, disappeared or changed: add slots for new ones and refresh the rail
+    /// (a missing plugin keeps its slot but no longer has a ring).
+    public func pluginsChanged() {
+        let reconciled = ModuleSlots.reconcile(items, builtIn: ModuleRegistry.builtIn.map(\.id), defaults: Self.defaultItems,
+                                               plugins: PluginStore.shared.plugins.map(\.moduleID))
+        if reconciled != items {
+            items = reconciled
+            commit()
+        } else {
+            onChange?()
+        }
     }
 
     // MARK: Reading

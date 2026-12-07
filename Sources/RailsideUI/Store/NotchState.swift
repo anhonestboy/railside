@@ -24,7 +24,7 @@ public final class NotchState {
     public let layout = ModuleLayout.shared
 
     /// Rail slots, from the user's Sections setting (order, visibility, joined rings).
-    public var groups: [[any NotchModule]] { layout.groups(of: ModuleRegistry.builtIn) }
+    public var groups: [[any NotchModule]] { layout.groups(of: ModuleRegistry.all) }
     /// Visible modules, in rail order.
     public var modules: [any NotchModule] { groups.flatMap { $0 } }
     /// Remembers the last tab used inside each group, keyed by the group's first module id.
@@ -46,7 +46,7 @@ public final class NotchState {
     private static let frameDelay: Duration = .milliseconds(24)
 
     public init() {
-        selectedModuleID = ModuleLayout.shared.groups(of: ModuleRegistry.builtIn).first?.first?.id ?? ""
+        selectedModuleID = ModuleLayout.shared.groups(of: ModuleRegistry.all).first?.first?.id ?? ""
         layout.onChange = { [weak self] in self?.layoutDidChange() }
     }
 
@@ -81,6 +81,11 @@ public final class NotchState {
     public func railGauges(_ context: ModuleContext) -> [RailGauge] {
         groups.flatMap { group -> [RailGauge] in
             guard let first = group.first else { return [] }
+            // Only plugins: one ring for the worst of them (a failing backup must not hide behind a tab).
+            let plugins = group.compactMap { $0 as? PluginModule }
+            if group.count > 1, plugins.count == group.count, let combined = PluginModule.combinedGauge(plugins, context) {
+                return [combined]
+            }
             guard group.count > 1, let outer = first.gauges(context).first,
                   let inner = group[1].gauges(context).first else {
                 return first.gauges(context)

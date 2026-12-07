@@ -58,6 +58,7 @@ public struct ModuleContext {
 /// The extension point. Add a section to Railside by conforming to this protocol,
 /// registering it in `ModuleRegistry.builtIn` and giving it a default slot in
 /// `ModuleLayout.defaultItems` (users can then reorder, hide and join sections in Settings).
+/// Sections that only show the result of an external script don't need code: see `PluginModule`.
 @MainActor
 public protocol NotchModule {
     /// Stable identifier, also used to persist enabled/disabled state.
@@ -91,7 +92,10 @@ public enum ModuleRegistry {
         ToolsModule(),
     ]
 
+    /// Built-in sections plus the status plugins currently found on disk.
+    public static var all: [any NotchModule] { builtIn + PluginStore.shared.modules }
+
     public static func module(id: String) -> (any NotchModule)? {
-        builtIn.first { $0.id == id }
+        all.first { $0.id == id }
     }
 }

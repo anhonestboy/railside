@@ -55,6 +55,16 @@ public enum Format {
         return h % 24 == 0 ? "\(d) \(day)" : "\(d) \(day) \(h % 24) h"
     }
 
+    /// Very short age for a rail label: "now", "12m", "5h", "3d".
+    public static func compactAge(_ seconds: TimeInterval) -> String {
+        let m = max(0, Int(seconds)) / 60
+        if m < 1 { return L("now") }
+        if m < 60 { return "\(m)m" }
+        let h = m / 60
+        if h < 48 { return "\(h)h" }
+        return "\(h / 24)\(L("d"))"
+    }
+
     /// "/Users/me/Dev/app" -> "~/Dev/app".
     public static func abbreviatingHome(_ path: String) -> String {
         let home = NSHomeDirectory()

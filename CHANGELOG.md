@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Status plugins: an external script writes `status.json` in
+  `~/Library/Application Support/Railside/Plugins/<id>/` and gets a section — ring, panel with
+  issues and fixes, actions — without recompiling Railside. Data only, no code is loaded.
+  See [docs/plugins.md](docs/plugins.md).
+- Plugins turn orange when their job hasn't run for `stale_after_hours`, and send one notification
+  when they fail or go stale.
+- Plugin commands run detached, without a shell, after a one-time permission tied to the exact
+  command (Settings → Sections → Plugins to revoke). Opening apps or scripts needs permission too.
+- `railside status <plugin> --state …` writes a plugin's status atomically; `railside plugins`
+  lists them.
+
 ### Fixed
 - Settings: "Aggiornamenti" wrapped onto two lines in the sidebar when an update was available.
 

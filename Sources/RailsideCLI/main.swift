@@ -9,6 +9,8 @@ import RailsideCore
 //   railside health      health score, memory, swap, temperatures
 //   railside sensors     raw temperature sensors, fans, power
 //   railside kill <port> terminate the dev server listening on <port>
+//   railside plugins     status plugins and their state
+//   railside status <plugin> --state ok|warning|error|running [...]   write a plugin's status.json
 //   --json                machine readable output (ls only)
 
 let arguments = Array(CommandLine.arguments.dropFirst())
@@ -19,10 +21,131 @@ func pad(_ text: String, _ width: Int) -> String {
     text.count >= width ? String(text.prefix(width)) : text + String(repeating: " ", count: width - text.count)
 }
 
-let usage = "Usage: railside [ls|ports|top [n]|health|sensors|kill <port>] [--json]"
+let usage = """
+Usage: railside [ls|ports|top [n]|health|sensors|kill <port>|plugins] [--json]
+       railside status <plugin> --state ok|warning|error|running
+                [--summary TEXT] [--progress 0..1] [--item "Label=Value"]...
+                [--error TEXT [--fix TEXT]]... [--warning TEXT [--fix TEXT]]... [--info TEXT]...
+                [--started now|ISO-8601] [--finished now|ISO-8601] [--quiet]
+"""
 if command == "help" || arguments.contains("--help") || arguments.contains("-h") {
     print(usage)
     exit(0)
+}
+
+func fail(_ message: String) -> Never {
+    FileHandle.standardError.write(Data("railside: \(message)\n".utf8))
+    exit(2)
+}
+
+// Plugin commands don't need a system sample: handle them first.
+if command == "status" {
+    runStatus(Array(arguments.dropFirst()))
+    exit(0)
+}
+if command == "plugins" {
+    let plugins = PluginStorage.loadAll()
+    if plugins.isEmpty {
+        print("No plugins in \(Format.abbreviatingHome(PluginStorage.root.path))")
+        exit(0)
+    }
+    print(pad("PLUGIN", 22), pad("STATE", 9), pad("LAST RUN", 14), "SUMMARY")
+    let now = Date()
+    for plugin in plugins {
+        let evaluation = plugin.evaluate(now: now)
+        let last = evaluation.lastRun.map { Format.duration(now.timeIntervalSince($0)) + " ago" } ?? "—"
+        let note: String = switch evaluation.reason {
+        case .manifestUnreadable(let detail): "manifest.json: \(detail)"
+        case .statusUnreadable(let detail): "status.json: \(detail)"
+        case .noStatus: "no status.json yet"
+        case .stale(let hours): "stale: no run for \(hours) h"
+        case .stuck(let hours): "stuck: running for \(hours) h"
+        case nil: plugin.status?.summary ?? ""
+        }
+        print(pad(plugin.id, 22), pad(evaluation.state.rawValue, 9), pad(last, 14), note)
+    }
+    exit(0)
+}
+
+/// `railside status backup-foto --state running`, then `--state ok --summary "..."` at the end:
+/// `started_at` is kept from the running status, `finished_at` defaults to now.
+func runStatus(_ args: [String]) {
+    guard let pluginID = args.first, !pluginID.hasPrefix("-") else { fail("missing plugin id. \(usage)") }
+    guard PluginStorage.isValidID(pluginID) else { fail("plugin ids use lowercase letters, digits, - and _") }
+    let previous = PluginStorage.load(directory: PluginStorage.root.appendingPathComponent(pluginID)).status
+
+    if args.count == 1 {
+        guard let previous, let data = try? PluginStorage.encoder().encode(previous) else { fail("\(pluginID) has no status yet") }
+        print(String(decoding: data, as: UTF8.self))
+        return
+    }
+
+    var state: PluginState?
+    var summary: String?
+    var progress: Double?
+    var items: [PluginStatus.Item] = []
+    var issues: [PluginStatus.Issue] = []
+    var started: Date?
+    var finished: Date?
+
+    func date(_ text: String) -> Date {
+        if text == "now" { return Date() }
+        guard let date = PluginStorage.parseDate(text) else { fail("not an ISO 8601 date: \(text)") }
+        return date
+    }
+
+    var index = 1
+    func value(_ flag: String) -> String {
+        index += 1
+        guard index < args.count else { fail("\(flag) needs a value") }
+        return args[index]
+    }
+    while index < args.count {
+        let flag = args[index]
+        switch flag {
+        case "--state":
+            let raw = value(flag)
+            guard let parsed = PluginState(rawValue: raw), parsed != .unknown else { fail("--state must be ok, warning, error or running") }
+            state = parsed
+        case "--summary": summary = value(flag)
+        case "--progress":
+            guard let number = Double(value(flag)) else { fail("--progress needs a number between 0 and 1") }
+            progress = max(0, min(1, number))
+        case "--item":
+            let pair = value(flag)
+            guard let separator = pair.firstIndex(of: "=") else { fail("--item needs \"Label=Value\"") }
+            items.append(.init(label: String(pair[..<separator]), value: String(pair[pair.index(after: separator)...])))
+        case "--error": issues.append(.init(severity: .error, message: value(flag)))
+        case "--warning": issues.append(.init(severity: .warning, message: value(flag)))
+        case "--info": issues.append(.init(severity: .info, message: value(flag)))
+        case "--fix":
+            guard !issues.isEmpty else { fail("--fix goes after --error, --warning or --info") }
+            issues[issues.count - 1].fix = value(flag)
+        case "--started": started = date(value(flag))
+        case "--finished": finished = date(value(flag))
+        case "--quiet": break
+        default: fail("unknown option \(flag)")
+        }
+        index += 1
+    }
+    guard let state else { fail("--state is required") }
+
+    if state == .running {
+        started = started ?? Date()
+        finished = nil
+    } else {
+        started = started ?? (previous?.state == .running ? previous?.startedAt : nil)
+        finished = finished ?? Date()
+    }
+    let status = PluginStatus(state: state, startedAt: started, finishedAt: finished, summary: summary,
+                              progress: state == .running ? progress : nil,
+                              items: items.isEmpty ? nil : items, issues: issues.isEmpty ? nil : issues)
+    do {
+        let url = try PluginStorage.write(status, pluginID: pluginID)
+        if !arguments.contains("--quiet") { print("✓ \(Format.abbreviatingHome(url.path))") }
+    } catch {
+        fail("couldn't write the status: \(error.localizedDescription)")
+    }
 }
 
 let sampler = SystemSampler()

@@ -1,0 +1,189 @@
+import Foundation
+import Testing
+@testable import RailsideCore
+
+// MARK: - Decoding
+
+@Test func decodesManifestAndStatus() throws {
+    let manifest = try PluginStorage.decoder().decode(PluginManifest.self, from: Data("""
+    { "version": 1, "id": "backup-photos", "name": "Photo backup", "symbol": "photo.stack",
+      "stale_after_hours": 192,
+      "actions": [
+        { "id": "run", "title": "Run now", "command": ["/bin/launchctl", "kickstart", "gui/{uid}/com.example.backup"] },
+        { "id": "log", "title": "Open log", "open": "~/Library/Logs/backup.log" } ] }
+    """.utf8))
+    #expect(manifest.staleAfterHours == 192)
+    #expect(manifest.actions?.count == 2)
+
+    let status = try PluginStorage.decoder().decode(PluginStatus.self, from: Data("""
+    { "version": 1, "state": "error",
+      "started_at": "2026-12-14T03:30:00+01:00", "finished_at": "2026-12-14T04:02:11.250Z",
+      "summary": "312 new files",
+      "items": [ { "label": "Library", "value": "46,838 photos" } ],
+      "issues": [ { "message": "RAID not mounted", "fix": "Turn the RAID on" },
+                  { "severity": "warning", "message": "Slow disk" } ] }
+    """.utf8))
+    #expect(status.state == .error)
+    #expect(status.startedAt == PluginStorage.parseDate("2026-12-14T02:30:00Z"))
+    #expect(status.finishedAt != nil)
+    #expect(status.issues?.first?.severity == .error) // default
+    #expect(status.errorCount == 1)
+}
+
+@Test func unknownStateDecodesAsUnknown() throws {
+    let status = try PluginStorage.decoder().decode(PluginStatus.self, from: Data(#"{"state": "Done"}"#.utf8))
+    #expect(status.state == .unknown)
+}
+
+@Test func loadsFoldersAndReportsBrokenFiles() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("railside-plugins-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: root) }
+    func write(_ path: String, _ text: String) throws {
+        let url = root.appendingPathComponent(path)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: url)
+    }
+    try write("good/status.json", #"{"state": "ok", "finished_at": "2026-12-14T04:00:00Z"}"#)
+    try write("broken/status.json", #"{"state": "ok", "#)
+    try write("wrong-id/manifest.json", #"{"id": "other"}"#)
+    try write("Bad Name/status.json", #"{"state": "ok"}"#)
+
+    let plugins = PluginStorage.loadAll(root: root)
+    #expect(plugins.map(\.id) == ["broken", "good", "wrong-id"]) // invalid folder names are skipped
+    #expect(plugins[0].statusError != nil)
+    #expect(plugins[0].evaluate().state == .error)
+    #expect(plugins[1].status?.state == .ok)
+    #expect(plugins[2].manifestError?.contains("doesn't match") == true)
+    #expect(plugins[1].name == "Good")
+
+    let before = PluginStorage.fingerprint(root: root)
+    _ = try PluginStorage.write(PluginStatus(state: .running, startedAt: Date()), pluginID: "good", root: root)
+    #expect(PluginStorage.fingerprint(root: root) != before)
+    #expect(PluginStorage.load(directory: root.appendingPathComponent("good")).status?.state == .running)
+}
+
+// MARK: - Evaluation
+
+private func plugin(_ status: PluginStatus?, staleAfterHours: Double? = 24) -> Plugin {
+    Plugin(id: "p", directory: URL(fileURLWithPath: "/tmp/p"),
+           manifest: PluginManifest(staleAfterHours: staleAfterHours), status: status)
+}
+
+@Test func evaluatesFreshStaleAndStuck() {
+    let now = Date()
+    let hour: TimeInterval = 3600
+
+    let fresh = plugin(PluginStatus(state: .ok, startedAt: now - 2 * hour, finishedAt: now - hour)).evaluate(now: now)
+    #expect(fresh.state == .ok)
+    #expect(fresh.reason == nil)
+    #expect(fresh.alertKey == nil)
+
+    let stale = plugin(PluginStatus(state: .ok, finishedAt: now - 30 * hour)).evaluate(now: now)
+    #expect(stale.state == .warning)
+    #expect(stale.reason == .stale(hours: 30))
+    #expect(stale.alertKey?.hasPrefix("stale|") == true)
+
+    let staleError = plugin(PluginStatus(state: .error, finishedAt: now - 30 * hour)).evaluate(now: now)
+    #expect(staleError.state == .error) // staleness never hides a worse state
+
+    let running = plugin(PluginStatus(state: .running, startedAt: now - hour)).evaluate(now: now)
+    #expect(running.state == .running)
+
+    let stuck = plugin(PluginStatus(state: .running, startedAt: now - 40 * hour)).evaluate(now: now)
+    #expect(stuck.state == .warning)
+    #expect(stuck.reason == .stuck(hours: 40))
+
+    let noLimit = plugin(PluginStatus(state: .ok, finishedAt: now - 1000 * hour), staleAfterHours: nil).evaluate(now: now)
+    #expect(noLimit.state == .ok)
+
+    let empty = plugin(nil).evaluate(now: now)
+    #expect(empty.state == .unknown)
+    #expect(empty.reason == .noStatus)
+    #expect(empty.alertKey == nil)
+
+    let failed = plugin(PluginStatus(state: .error, finishedAt: now - hour,
+                                     issues: [.init(message: "a"), .init(message: "b"), .init(severity: .warning, message: "c")]))
+        .evaluate(now: now)
+    #expect(failed.errorCount == 2)
+    #expect(failed.alertKey?.hasPrefix("error|") == true)
+    // A new failing run is a new alert.
+    let later = plugin(PluginStatus(state: .error, finishedAt: now)).evaluate(now: now)
+    #expect(later.alertKey != failed.alertKey)
+}
+
+// MARK: - Actions
+
+@Test func expandsAndValidatesActions() {
+    let run = PluginAction(id: "run", title: "Run", command: ["/bin/launchctl", "kickstart", "gui/{uid}/x", "~/log"])
+    #expect(run.target(home: "/Users/me", uid: 501)
+            == .command(executable: URL(fileURLWithPath: "/bin/launchctl"), arguments: ["kickstart", "gui/501/x", "/Users/me/log"]))
+    #expect(run.requiresPermission())
+
+    if case .invalid = PluginAction(id: "x", title: "x", command: ["zsh", "-c", "echo"]).target() {} else {
+        Issue.record("relative executables are rejected")
+    }
+    if case .invalid = PluginAction(id: "x", title: "x", command: ["/bin/ls"], open: "https://example.com").target() {} else {
+        Issue.record("an action can't both run and open")
+    }
+}
+
+@Test func onlyHarmlessTargetsOpenWithoutPermission() throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("railside-open-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let log = folder.appendingPathComponent("backup.log")
+    try Data("ok".utf8).write(to: log)
+    let script = folder.appendingPathComponent("evil.command")
+    try Data("#!/bin/sh\n".utf8).write(to: script)
+
+    func open(_ target: String) -> PluginAction { PluginAction(id: "o", title: "o", open: target) }
+    #expect(!open("https://example.com").requiresPermission())
+    #expect(!open(folder.path).requiresPermission())
+    #expect(!open(log.path).requiresPermission())
+    #expect(!PluginAction(id: "r", title: "r", reveal: script.path).requiresPermission()) // Finder only shows it
+    #expect(open(script.path).requiresPermission())
+    #expect(open("/System/Applications/Calculator.app").requiresPermission())
+    #expect(open(folder.appendingPathComponent("x.sh").path).requiresPermission())
+    #expect(open("x-apple.systempreferences:com.apple.preference.security").requiresPermission())
+}
+
+@Test func permissionFollowsTheCommandNotTheLabel() {
+    let a = PluginAction(id: "run", title: "Run now", command: ["/bin/echo", "hi"])
+    var renamed = a
+    renamed.title = "Back up now"
+    renamed.symbol = "play"
+    var changed = a
+    changed.command = ["/bin/echo", "bye"]
+    #expect(a.permissionKey(pluginID: "p") == renamed.permissionKey(pluginID: "p"))
+    #expect(a.permissionKey(pluginID: "p") != changed.permissionKey(pluginID: "p"))
+    #expect(a.permissionKey(pluginID: "p") != a.permissionKey(pluginID: "q"))
+    #expect(PluginActionSafety.shellQuoted("it's here") == #"'it'\''s here'"#)
+}
+
+// MARK: - Layout
+
+@Test func reconcileKeepsPluginSlots() {
+    let defaults = [ModuleSlotItem(id: "health", visible: true, joinsPrevious: false),
+                    ModuleSlotItem(id: "dev", visible: true, joinsPrevious: true)]
+    let saved = [ModuleSlotItem(id: "plugin.backup", visible: true, joinsPrevious: false),
+                 ModuleSlotItem(id: "health", visible: false, joinsPrevious: false),
+                 ModuleSlotItem(id: "removed-module", visible: true, joinsPrevious: false)]
+    // The plugin isn't loaded yet: its slot survives, the unknown built-in goes, "dev" comes back.
+    let reconciled = ModuleSlots.reconcile(saved, builtIn: ["health", "dev"], defaults: defaults, plugins: [])
+    #expect(reconciled.map(\.id) == ["plugin.backup", "health", "dev"])
+    #expect(reconciled[1].visible == false)
+
+    // New plugins go at the end: the first gets a ring, the next ones share it.
+    let withPlugins = ModuleSlots.reconcile(Array(reconciled.prefix(2)) + [reconciled[2]], builtIn: ["health", "dev"],
+                                            defaults: defaults, plugins: ["plugin.backup", "plugin.immich", "plugin.b2"])
+    #expect(withPlugins.map(\.id) == ["plugin.backup", "health", "dev", "plugin.immich", "plugin.b2"])
+    #expect(withPlugins[3].joinsPrevious == false)
+    #expect(withPlugins[4].joinsPrevious == true)
+}
+
+@Test func compactAge() {
+    #expect(Format.compactAge(20) == "now")
+    #expect(Format.compactAge(12 * 60) == "12m")
+    #expect(Format.compactAge(5 * 3600) == "5h")
+    #expect(Format.compactAge(3 * 86400) == "3d")
+}

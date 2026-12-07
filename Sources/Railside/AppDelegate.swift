@@ -19,6 +19,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settingsWindow = settings
         state.onOpenSettings = { page in settings.show(page: page) }
         ClipboardStore.shared.start()
+        PluginStore.shared.onOpenModule = { [weak self] module in
+            self?.windowController?.show()
+            self?.state.open(module)
+        }
+        PluginStore.shared.start()
         startUpdates()
 
         state.onExpansionChange = { [weak store] expanded in store?.isPanelOpen = expanded }
