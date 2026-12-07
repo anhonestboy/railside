@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.3] — 2026-12-07
+
 ### Changed
 - Holiday lights now run from December 1 to January 7.
 
@@ -50,7 +52,8 @@ First public release.
 - English and Italian localizations.
 - Homebrew formula and cask templates, CI and release workflows.
 
-[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/anhonestboy/railside/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/anhonestboy/railside/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/anhonestboy/railside/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/anhonestboy/railside/releases/tag/v0.1.0
