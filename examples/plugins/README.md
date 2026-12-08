@@ -7,7 +7,7 @@ and a `manifest.json` (name, icon, buttons). They're plain zsh: read them, chang
 | | Example | What it watches | Runs every |
 |---|---|---|---|
 | <img src="../../docs/screenshots/plugins/photos.png" width="160"> | *(case study below)* | A weekly iCloud Photos export to an external disk | weekly |
-| | [`capture-one-backups`](capture-one-backups/run.sh) | Every Capture One catalog: Capture One's own backups and your clone/sync copy | 6 h |
+| <img src="../../docs/screenshots/plugins/capture-one.png" width="160"> | [`capture-one-backups`](capture-one-backups/run.sh) | Every Capture One catalog: Capture One's own backups and your clone/sync copy | 6 h |
 | <img src="../../docs/screenshots/plugins/lightroom.png" width="160"> | [`lightroom-backups`](lightroom-backups/run.sh) | When your Lightroom Classic catalog was last backed up, how big the previews are | 6 h |
 | <img src="../../docs/screenshots/plugins/disks.png" width="160"> | [`disk-space`](disk-space/run.sh) | Free space on every disk, and the disks that must be connected | 15 min |
 | <img src="../../docs/screenshots/plugins/tm.png" width="160"> | [`time-machine`](time-machine/run.sh) | The last Time Machine backup; a "Back up now" button | 1 h |

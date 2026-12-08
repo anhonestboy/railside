@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- A section joined to a hidden or missing one (e.g. a plugin whose folder is gone) no longer
+  becomes a tab of an unrelated ring: it gets its own.
+
 ## [0.2.1] — 2026-12-07
 
 ### Added

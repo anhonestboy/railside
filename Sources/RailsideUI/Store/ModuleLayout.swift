@@ -86,16 +86,8 @@ public final class ModuleLayout {
 
     /// Visible modules grouped into rail slots, in user order.
     public func groups(of modules: [any NotchModule]) -> [[any NotchModule]] {
-        var result: [[any NotchModule]] = []
-        for item in items where item.visible {
-            guard let module = modules.first(where: { $0.id == item.id }) else { continue }
-            if item.joinsPrevious, !result.isEmpty {
-                result[result.count - 1].append(module)
-            } else {
-                result.append([module])
-            }
-        }
-        return result
+        let byID = Dictionary(modules.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return ModuleSlots.groups(items, available: Set(byID.keys)).map { $0.compactMap { byID[$0] } }
     }
 
     private func commit() {

@@ -213,3 +213,17 @@ private func plugin(_ status: PluginStatus?, staleAfterHours: Double? = 24) -> P
     #expect(scheduled.target(directory: "/Users/me/Plugins/p")
             == .command(executable: URL(fileURLWithPath: "/bin/zsh"), arguments: ["/Users/me/Plugins/p/run.sh"]))
 }
+
+@Test func joinsOnlyTheSectionRightAbove() {
+    func item(_ id: String, joins: Bool = false, visible: Bool = true) -> ModuleSlotItem {
+        ModuleSlotItem(id: id, visible: visible, joinsPrevious: joins)
+    }
+    let items = [item("processes"), item("sensors", joins: true),
+                 item("plugin.a"), item("plugin.b", joins: true),
+                 item("health", visible: false), item("dev", joins: true)]
+    #expect(ModuleSlots.groups(items, available: ["processes", "sensors", "plugin.a", "plugin.b", "health", "dev"])
+            == [["processes", "sensors"], ["plugin.a", "plugin.b"], ["dev"]])
+    // plugin.a's folder is missing: plugin.b gets its own ring instead of joining Processes.
+    #expect(ModuleSlots.groups(items, available: ["processes", "sensors", "plugin.b", "dev"])
+            == [["processes", "sensors"], ["plugin.b"], ["dev"]])
+}

@@ -35,4 +35,25 @@ public enum ModuleSlots {
         }
         return result
     }
+
+    /// Rail slots, in order: visible, available modules; a module joins the ring of the one right
+    /// above it only if that one is shown too. (A hidden or missing leader doesn't push its tabs
+    /// into an unrelated ring: a plugin never ends up as a tab of Processes.)
+    public static func groups(_ items: [ModuleSlotItem], available: Set<String>) -> [[String]] {
+        var result: [[String]] = []
+        var previousShown = false
+        for item in items {
+            guard item.visible, available.contains(item.id) else {
+                previousShown = false
+                continue
+            }
+            if item.joinsPrevious, previousShown, !result.isEmpty {
+                result[result.count - 1].append(item.id)
+            } else {
+                result.append([item.id])
+            }
+            previousShown = true
+        }
+        return result
+    }
 }
