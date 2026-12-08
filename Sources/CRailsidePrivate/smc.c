@@ -1,3 +1,4 @@
+#ifdef __APPLE__ // swift-linux-port: Apple-only C code, empty on Linux
 #include "CRailsidePrivate.h"
 
 #include <IOKit/IOKitLib.h>
@@ -96,3 +97,4 @@ int sn_smc_read(const char *key, double *value) {
     }
     return 0;
 }
+#endif /* __APPLE__ */

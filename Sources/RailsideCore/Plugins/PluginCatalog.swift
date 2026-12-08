@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// The shared plugin catalog: `examples/plugins/index.json` in the Railside repository, built by
 /// `scripts/plugin-index.py` from reviewed pull requests. Every file is listed with its SHA-256,
@@ -156,6 +159,7 @@ public struct PluginCatalog: Codable, Sendable, Equatable {
         try retire(folder, root: root)
     }
 
+#if !os(Linux)
     private static func retire(_ folder: URL, root: URL) throws {
         let fm = FileManager.default
         // The user's plugins go to the Trash (recoverable); temporary folders (tests) are deleted.
@@ -165,6 +169,16 @@ public struct PluginCatalog: Codable, Sendable, Equatable {
         try fm.moveItem(at: folder, to: aside)
         try? fm.removeItem(at: aside)
     }
+#else
+    // Linux: the freedesktop.org Trash replaces FileManager.trashItem.
+    private static func retire(_ folder: URL, root: URL) throws {
+        let fm = FileManager.default
+        if folder.standardizedFileURL.path.hasPrefix(NSHomeDirectory() + "/"), (try? ProcFS.trash(folder)) != nil { return }
+        let aside = root.appendingPathComponent(".removed-\(UUID().uuidString)")
+        try fm.moveItem(at: folder, to: aside)
+        try? fm.removeItem(at: aside)
+    }
+#endif
 
     // MARK: Local state
 
@@ -203,6 +217,12 @@ public struct PluginCatalog: Codable, Sendable, Equatable {
     }
 
     private static func download(_ url: URL) async throws -> Data {
+        #if os(Linux)
+        // FoundationNetworking's URLSession has no file:// support (local catalogs, tests).
+        if url.isFileURL {
+            do { return try Data(contentsOf: url) } catch { throw InstallError.download(error.localizedDescription) }
+        }
+        #endif
         do {
             let (data, response) = try await URLSession.shared.data(from: url)
             if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {

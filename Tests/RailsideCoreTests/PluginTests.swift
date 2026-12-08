@@ -114,9 +114,15 @@ private func plugin(_ status: PluginStatus?, staleAfterHours: Double? = 24) -> P
 // MARK: - Actions
 
 @Test func expandsAndValidatesActions() {
-    let run = PluginAction(id: "run", title: "Run", command: ["/bin/launchctl", "kickstart", "gui/{uid}/x", "~/log"])
+    // The executable must exist: launchctl is macOS-only, any system binary proves the expansion.
+    #if os(Linux)
+    let tool = "/bin/sh"
+    #else
+    let tool = "/bin/launchctl"
+    #endif
+    let run = PluginAction(id: "run", title: "Run", command: [tool, "kickstart", "gui/{uid}/x", "~/log"])
     #expect(run.target(home: "/Users/me", uid: 501)
-            == .command(executable: URL(fileURLWithPath: "/bin/launchctl"), arguments: ["kickstart", "gui/501/x", "/Users/me/log"]))
+            == .command(executable: URL(fileURLWithPath: tool), arguments: ["kickstart", "gui/501/x", "/Users/me/log"]))
     #expect(run.requiresPermission())
 
     if case .invalid = PluginAction(id: "x", title: "x", command: ["zsh", "-c", "echo"]).target() {} else {

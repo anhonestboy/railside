@@ -1,7 +1,19 @@
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
+#if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#elseif canImport(Musl)
+import Musl
+#endif
 import Foundation
+#if canImport(UniformTypeIdentifiers)
 import UniformTypeIdentifiers
+#endif
 
 /// What an action does once its placeholders are expanded.
 public enum PluginActionTarget: Equatable, Sendable {
@@ -81,6 +93,7 @@ public extension PluginAction {
 
 public enum PluginActionSafety {
     /// Web pages, plain folders, and documents that can't execute anything.
+#if !os(Linux)
     public static func isHarmlessToOpen(_ url: URL) -> Bool {
         if !url.isFileURL {
             return url.scheme == "https" || url.scheme == "http"
@@ -103,6 +116,24 @@ public enum PluginActionSafety {
         let documents: [UTType] = [.text, .image, .pdf, .audiovisualContent, .json]
         return documents.contains { type.conforms(to: $0) }
     }
+#else
+    // Linux: no UTType, so the same rules by file extension.
+    public static func isHarmlessToOpen(_ url: URL) -> Bool {
+        if !url.isFileURL {
+            return url.scheme == "https" || url.scheme == "http"
+        }
+        let fm = FileManager.default
+        var isDirectory: ObjCBool = false
+        let exists = fm.fileExists(atPath: url.path, isDirectory: &isDirectory)
+        let ext = url.pathExtension.lowercased()
+        if exists && isDirectory.boolValue {
+            return ext.isEmpty || !ProcFS.runnableExtensions.contains(ext)
+        }
+        if exists && fm.isExecutableFile(atPath: url.path) { return false }
+        if ProcFS.runnableExtensions.contains(ext) { return false }
+        return ProcFS.documentExtensions.contains(ext)
+    }
+#endif
 
     public static func shellQuoted(_ text: String) -> String {
         let safe = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "/._-:=+,@%"))
