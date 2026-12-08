@@ -15,6 +15,8 @@ public final class PluginCatalogStore {
 
     public private(set) var phase: Phase = .idle
     public private(set) var entries: [PluginCatalog.Entry] = []
+    /// The index's URL, pinned to a commit: files are installed from the same version.
+    private var source: URL = PluginCatalog.url
     public private(set) var installing: Set<String> = []
     /// Last install error, or the "installed" confirmation, per entry id.
     public private(set) var messages: [String: Message] = [:]
@@ -36,6 +38,7 @@ public final class PluginCatalogStore {
         do {
             let catalog = try await PluginCatalog.fetch()
             entries = catalog.plugins
+            source = catalog.source ?? PluginCatalog.url
             phase = .loaded
             for entry in entries { Task { await loadScreenshot(entry) } }
         } catch {
@@ -55,7 +58,7 @@ public final class PluginCatalogStore {
         messages[entry.id] = nil
         defer { installing.remove(entry.id) }
         do {
-            try await PluginCatalog.install(entry)
+            try await PluginCatalog.install(entry, catalogURL: source)
             PluginStore.shared.reloadNow()
             messages[entry.id] = Message(text: L("Installed. Open its ring on the rail and allow it to run."), isError: false)
         } catch {
@@ -67,7 +70,7 @@ public final class PluginCatalogStore {
     public func loadCode(_ entry: PluginCatalog.Entry) async {
         guard code[entry.id] == nil else { return }
         do {
-            let (data, _) = try await URLSession.shared.data(from: PluginCatalog.fileURL("run.sh", of: entry))
+            let (data, _) = try await URLSession.shared.data(from: PluginCatalog.fileURL("run.sh", of: entry, catalogURL: source))
             code[entry.id] = String(decoding: data, as: UTF8.self)
         } catch {
             code[entry.id] = error.localizedDescription
@@ -75,7 +78,7 @@ public final class PluginCatalogStore {
     }
 
     private func loadScreenshot(_ entry: PluginCatalog.Entry) async {
-        guard screenshots[entry.id] == nil, let url = PluginCatalog.screenshotURL(of: entry),
+        guard screenshots[entry.id] == nil, let url = PluginCatalog.screenshotURL(of: entry, catalogURL: source),
               let (data, _) = try? await URLSession.shared.data(from: url), let image = NSImage(data: data) else { return }
         screenshots[entry.id] = image
     }

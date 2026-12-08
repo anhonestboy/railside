@@ -87,7 +87,7 @@ if command == "plugins", arguments.count >= 2, ["install", "remove", "catalog"].
             guard let entry = catalog.plugins.first(where: { $0.id == target }) else {
                 fail("\(target) isn't in the catalog. See: railside plugins catalog")
             }
-            let folder = try await PluginCatalog.install(entry)
+            let folder = try await PluginCatalog.install(entry, catalogURL: catalog.source ?? PluginCatalog.url)
             print("✓ Installed \(entry.name) in \(Format.abbreviatingHome(folder.path))")
             print("→ In Railside, open its ring on the rail and allow it to run.")
         } catch {

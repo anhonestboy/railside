@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Installing from the catalog could fail with a checksum error for a few minutes after the catalog
+  changed (GitHub's CDN served an older index). The catalog and its files are now read from the
+  latest commit, so they always match.
+- Settings → Plugins: long plugin names no longer wrap next to the buttons.
+
 ## [0.3.1] — 2026-12-08
 
 ### Added

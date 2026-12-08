@@ -6,6 +6,10 @@ import Foundation
 public struct PluginCatalog: Codable, Sendable, Equatable {
     public var version: Int
     public var plugins: [Entry]
+    /// Where this index was read from: install its files from the same place (same commit).
+    public var source: URL?
+
+    enum CodingKeys: String, CodingKey { case version, plugins }
 
     public struct Entry: Codable, Sendable, Equatable, Identifiable {
         public var id: String
@@ -31,8 +35,30 @@ public struct PluginCatalog: Codable, Sendable, Equatable {
     }
 
     public static func fetch(from url: URL = url) async throws -> PluginCatalog {
-        let data = try await download(url)
-        return try JSONDecoder().decode(PluginCatalog.self, from: data)
+        let pinned = await pinnedToLatestCommit(url) ?? url
+        let data = try await download(pinned)
+        var catalog = try JSONDecoder().decode(PluginCatalog.self, from: data)
+        catalog.source = pinned
+        return catalog
+    }
+
+    /// raw.githubusercontent.com caches `main` for minutes (and keeps stale compressed copies), so an
+    /// index and its files could come from different versions. Reading everything from the latest
+    /// commit's immutable URLs keeps them consistent. Nil when it's not a GitHub `main` URL or the API
+    /// doesn't answer (then `main` is used as is).
+    static func pinnedToLatestCommit(_ url: URL) async -> URL? {
+        guard url.host == "raw.githubusercontent.com" else { return nil }
+        let parts = url.path.split(separator: "/").map(String.init) // owner, repo, branch, path…
+        guard parts.count > 3 else { return nil }
+        var request = URLRequest(url: URL(string: "https://api.github.com/repos/\(parts[0])/\(parts[1])/commits/\(parts[2])")!)
+        request.setValue("application/vnd.github.sha", forHTTPHeaderField: "Accept")
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.timeoutInterval = 10
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        let sha = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard sha.count == 40, sha.allSatisfy(\.isHexDigit) else { return nil }
+        return URL(string: "https://raw.githubusercontent.com/" + ([parts[0], parts[1], sha] + parts[3...]).joined(separator: "/"))
     }
 
     public static func fileURL(_ path: String, of entry: Entry, catalogURL: URL = url) -> URL {
