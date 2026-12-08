@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-12-08
+
 ### Added
 - Plugin settings: a plugin declares its options in `manifest.json` (text, number, toggle, list,
   folder, folders) and Railside shows a form — Settings → Plugins → **Settings**, or the button in
@@ -118,7 +120,8 @@ First public release.
 - English and Italian localizations.
 - Homebrew formula and cask templates, CI and release workflows.
 
-[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/anhonestboy/railside/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/anhonestboy/railside/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/anhonestboy/railside/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/anhonestboy/railside/compare/v0.1.3...v0.2.0
