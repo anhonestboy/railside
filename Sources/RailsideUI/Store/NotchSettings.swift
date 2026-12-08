@@ -22,6 +22,7 @@ public final class NotchSettings {
         static let hideDelay = "hideDelay"
         static let revealZone = "revealZone"
         static let showsHandle = "showsHandle"
+        static let showsRingValues = "showsRingValues"
         static let showOtherPorts = "showOtherPorts"
         static let holidayLights = "holidayLights"
     }
@@ -96,6 +97,11 @@ public final class NotchSettings {
         didSet { UserDefaults.standard.set(showsHandle, forKey: Key.showsHandle) }
     }
 
+    /// The value under each ring (95, 34, 4/10…). Off: compact rings, values in the tooltips.
+    public var showsRingValues: Bool {
+        didSet { UserDefaults.standard.set(showsRingValues, forKey: Key.showsRingValues) }
+    }
+
     private init() {
         let defaults = UserDefaults.standard
         language = Localization.language
@@ -106,6 +112,7 @@ public final class NotchSettings {
         hideDelay = defaults.object(forKey: Key.hideDelay) as? Double ?? 1
         revealZone = defaults.object(forKey: Key.revealZone) as? Double ?? 176
         showsHandle = defaults.object(forKey: Key.showsHandle) == nil ? true : defaults.bool(forKey: Key.showsHandle)
+        showsRingValues = defaults.object(forKey: Key.showsRingValues) == nil ? true : defaults.bool(forKey: Key.showsRingValues)
         // bool(forKey:) also parses "YES"/"NO" strings from launch arguments (-showOtherPorts NO).
         showOtherPorts = defaults.object(forKey: Key.showOtherPorts) == nil ? true : defaults.bool(forKey: Key.showOtherPorts)
         holidayLights = defaults.object(forKey: Key.holidayLights) == nil ? true : defaults.bool(forKey: Key.holidayLights)

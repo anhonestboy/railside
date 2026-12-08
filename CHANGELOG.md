@@ -6,7 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Settings → Side rail → **Values under the rings**: turn the numbers off for smaller rings and a
+  shorter rail (the values stay in the tooltips).
+
 ### Fixed
+- The highlight behind a ring (hover, open section) had no margin around the ring and its value.
 - Installing from the catalog could fail with a checksum error for a few minutes after the catalog
   changed (GitHub's CDN served an older index). The catalog and its files are now read from the
   latest commit, so they always match.

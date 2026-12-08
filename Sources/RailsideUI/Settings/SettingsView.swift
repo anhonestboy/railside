@@ -236,6 +236,15 @@ private struct RailPage: View {
         .onChange(of: settings.screenID) { state.settingsChanged() }
 
         SettingsCard {
+            SettingsRow(title: L("Values under the rings"),
+                        detail: L("95, 34, 4/10… Off: smaller rings and a shorter rail; the values stay in the tooltips."),
+                        showsDivider: false) {
+                Toggle("", isOn: $settings.showsRingValues).toggleStyle(.switch).tint(Theme.purple).labelsHidden()
+                    .onChange(of: settings.showsRingValues) { state.settingsChanged() }
+            }
+        }
+
+        SettingsCard {
             SettingsRow(title: L("Auto-hide"),
                         detail: L("The rail slides away when you don't need it and comes back when the cursor rests on the screen edge.")) {
                 Toggle("", isOn: $settings.autoHide).toggleStyle(.switch).tint(Theme.purple).labelsHidden()

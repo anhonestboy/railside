@@ -71,8 +71,9 @@ enum Metrics {
     static let railCorner: CGFloat = 34
     static let expandedCorner: CGFloat = 32
     static let railVerticalPadding: CGFloat = 12
-    static let gaugeHeight: CGFloat = 58
-    static let gaugeSpacing: CGFloat = 2
+    /// Ring + value label, or a compact ring when values are hidden (Settings → Side rail).
+    @MainActor static var gaugeHeight: CGFloat { NotchSettings.shared.showsRingValues ? 62 : 48 }
+    static let gaugeSpacing: CGFloat = 4
 
     /// Content column that appears next to the rail when the notch expands.
     static let panelWidth: CGFloat = 440
@@ -95,17 +96,17 @@ enum Metrics {
     static var expandedHeight: CGFloat { panelContentHeight + railFlare * 2 }
 
     /// Height of the collapsed rail including its concave flares.
-    static func railHeight(gauges: Int) -> CGFloat {
+    @MainActor static func railHeight(gauges: Int) -> CGFloat {
         let content = CGFloat(gauges) * gaugeHeight + CGFloat(max(0, gauges - 1)) * gaugeSpacing
         return content + railVerticalPadding * 2 + railFlare * 2
     }
 
     /// The open panel is as tall as the rail when the rail is taller (many rings), so the rings
     /// never stick out of its outline.
-    static func expandedHeight(railHeight: CGFloat) -> CGFloat { max(expandedHeight, railHeight) }
+    @MainActor static func expandedHeight(railHeight: CGFloat) -> CGFloat { max(expandedHeight, railHeight) }
 
     /// How many rings fit on a screen this tall (visible frame, minus a small margin).
-    static func maxRings(screenHeight: CGFloat) -> Int {
+    @MainActor static func maxRings(screenHeight: CGFloat) -> Int {
         let available = screenHeight - 24 - railVerticalPadding * 2 - railFlare * 2 + gaugeSpacing
         return max(3, Int(available / (gaugeHeight + gaugeSpacing)))
     }

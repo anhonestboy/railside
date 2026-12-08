@@ -94,6 +94,7 @@ private struct GaugeButton: View {
                             .offset(x: 6, y: -4)
                     }
                 }
+                if NotchSettings.shared.showsRingValues {
                 Group {
                     if let second = gauge.inner?.label {
                         // Two values, each in its ring's color: outer · inner.
@@ -112,6 +113,7 @@ private struct GaugeButton: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+                }
             }
             .frame(width: Metrics.railWidth - 12, height: Metrics.gaugeHeight)
             .background(
