@@ -13,8 +13,9 @@ ColumnLayout {
 
     readonly property var projects: {
         const seen = {};
-        return Store.devServers.map(s => s.project && s.project.path).filter(p => p && !seen[p] && (seen[p] = true)).sort();
+        return Store.devServers.map(s => s.path).filter(p => p && !seen[p] && (seen[p] = true)).sort();
     }
+    Keyed { id: projectList; source: root.projects }
 
     function open(path, modifiers) {
         if (modifiers & Qt.ControlModifier) SystemActions.openInTerminal(path);
@@ -172,8 +173,8 @@ ColumnLayout {
     FolderGrid {
         visible: Settings.showProjectFolders && root.projects.length > 0
         Repeater {
-            model: root.projects
-            FolderTile { required property string modelData; path: modelData; pinned: false }
+            model: projectList.model
+            FolderTile { required property string key; path: key; pinned: false }
         }
     }
 

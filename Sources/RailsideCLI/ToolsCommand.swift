@@ -16,7 +16,7 @@ let toolsUsage = """
 Usage: railside tools calc --input "15% × 80" [--locale en_US_POSIX]
        railside tools lorem [--count 2] [--unit words|sentences|paragraphs] [--seed n]
        railside tools transform --op <id> --input TEXT        (railside tools transform --list)
-       railside tools uuid [--count 4] [--lowercase]
+       railside tools uuid [--count 4] [--uppercase]
        railside tools timestamp [--input now|UNIX|UNIX_MS|ISO-8601]
        --input - reads the text from stdin.
 """
@@ -124,7 +124,7 @@ func runTools(_ args: [String]) -> Never {
         printJSON(QuickTools.transform(input(required: true) ?? "", with: transform))
 
     case "uuid":
-        printJSON(QuickTools.uuids(count: count(default: 4), lowercase: options.has("--lowercase")))
+        printJSON(QuickTools.uuids(count: count(default: 4), lowercase: !options.has("--uppercase")))
 
     case "timestamp", "time":
         printJSON(QuickTools.timestamp(input(required: false) ?? "now"))

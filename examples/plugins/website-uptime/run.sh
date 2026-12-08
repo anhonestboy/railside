@@ -19,7 +19,8 @@ cert_days() { # days until the HTTPS certificate of host $1 expires
   local end=$(print | openssl s_client -servername $1 -connect $1:443 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null)
   end=${end#notAfter=}
   [[ -z $end ]] && return
-  local epoch=$(date -j -f "%b %e %T %Y %Z" "$end" +%s 2>/dev/null)
+  # BSD date (macOS) first, GNU date (Linux) second.
+  local epoch=$(date -j -f "%b %e %T %Y %Z" "$end" +%s 2>/dev/null || date -d "$end" +%s 2>/dev/null)
   [[ -n $epoch ]] && print $(( (epoch - $(date +%s)) / 86400 ))
 }
 

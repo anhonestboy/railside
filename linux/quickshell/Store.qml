@@ -75,11 +75,13 @@ Singleton {
     // Servers being stopped: id -> timestamp, so rows can show "Stopping…".
     property var stopping: ({})
 
+    property int failures: 0
     function ingest(line) {
         if (!line || line[0] !== "{") return;
         try {
             const parsed = JSON.parse(line);
             frame = parsed;
+            failures = 0;
             memoryHistory = pushHistory(memoryHistory, parsed.memory.usedFraction);
             const t = parsed.thermal.cpu !== null && parsed.thermal.cpu !== undefined ? parsed.thermal.cpu
                 : (parsed.thermal.sensors && parsed.thermal.sensors.length ? Math.max(...parsed.thermal.sensors.map(x => x.celsius)) : null);
@@ -133,7 +135,9 @@ Singleton {
             } else {
                 root.status = root.frame ? "stale" : "error";
             }
-            restartTimer.interval = exitCode === 127 ? 10000 : 2000;
+            // Back off while it keeps failing (2 s, 4 s … 60 s); a frame resets it.
+            root.failures++;
+            restartTimer.interval = exitCode === 127 ? 10000 : Math.min(60000, 2000 * Math.pow(2, Math.min(5, root.failures - 1)));
             restartTimer.start();
         }
     }

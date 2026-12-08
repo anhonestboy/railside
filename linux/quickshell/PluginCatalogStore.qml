@@ -74,7 +74,7 @@ Singleton {
         if (installing[e.id]) return;
         setFlag("installing", e.id, true);
         setMessage(e.id, "");
-        run(["plugins", "install", e.id, "--json"], r => {
+        run(["plugins", "install", e.id, "--json"].concat(source ? ["--source", source] : []), r => {
             setFlag("installing", e.id, false);
             if (r && r.ok) {
                 setMessage(e.id, I18n.tr("Installed. Open its ring on the rail and allow it to run."), false);

@@ -14,7 +14,7 @@ import RailsideCore
 let pluginsJSONUsage = """
 Usage: railside plugins --json [--last-runs FILE] [--last-run <id>=<ISO>]... [--permissions FILE] [--now ISO]
        railside plugins due [--last-runs FILE] [--last-run <id>=<ISO>]... [--permissions FILE] [--now ISO]
-       railside plugins catalog --json | install <id> --json | remove <id> --json
+       railside plugins catalog --json | install <id> --json [--source URL] | remove <id> --json
   --last-runs FILE    {"<plugin id>": "<ISO 8601>"}: when the front end last started each schedule
   --permissions FILE  ["<permission key>", ...]: the action permissions the user allowed
 """
@@ -93,7 +93,17 @@ func runPluginsCatalogJSON(_ sub: String, target: String?) async -> Never {
     case "install":
         guard let target else { usageError("usage: railside plugins install <id> --json", pluginsJSONUsage) }
         do {
-            let catalog = try await PluginCatalog.fetch()
+            // --source: the (commit-pinned) catalog the front end showed, so the code the user read
+            // is the code that gets installed. Only on the catalog's own host.
+            var source = PluginCatalog.url
+            let args = CommandLine.arguments
+            if let i = args.firstIndex(of: "--source"), i + 1 < args.count {
+                guard let url = URL(string: args[i + 1]), url.scheme == source.scheme, url.host == source.host else {
+                    failure("--source must be on the catalog's host (\(source.host ?? source.scheme ?? "?"))")
+                }
+                source = url
+            }
+            let catalog = try await PluginCatalog.fetch(from: source)
             guard let entry = catalog.plugins.first(where: { $0.id == target }) else { failure("\(target) isn't in the catalog") }
             let folder = try await PluginCatalog.install(entry, catalogURL: catalog.source ?? PluginCatalog.url)
             printJSON(PluginCommandResult(ok: true, id: target, directory: folder.path, error: nil))

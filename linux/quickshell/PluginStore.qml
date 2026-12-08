@@ -410,7 +410,7 @@ Singleton {
         property bool force: true
         // Prints the fingerprint, then the report only when it changed (or when forced).
         command: ["sh", "-c", Store.resolveBin
-            + 'fp=$(find "$1" -mindepth 1 -maxdepth 3 ! -name "*.log" ! -name "*.previous" -printf "%P %s %T@\\n" 2>/dev/null | sort | cksum); '
+            + 'fp=$(find "$1" -mindepth 1 ! -name "*.log" ! -name "*.previous" -printf "%P %s %T@\\n" 2>/dev/null | sort | cksum); '
             + 'echo "$fp"; if [ "$fp" != "$2" ] || [ "$3" = 1 ]; then exec "$bin" plugins --json; fi',
             "railside-plugins", store.root, store.fingerprint, force ? "1" : "0"]
         environment: Store.cliEnvironment

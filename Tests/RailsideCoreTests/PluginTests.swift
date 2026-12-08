@@ -197,8 +197,13 @@ private func plugin(_ status: PluginStatus?, staleAfterHours: Double? = 24) -> P
 // MARK: - Schedules
 
 @Test func schedulesRunWhenDue() throws {
+    #if os(Linux)
+    let shell = "/bin/sh"
+    #else
+    let shell = "/bin/zsh"
+    #endif
     let manifest = try PluginStorage.decoder().decode(PluginManifest.self, from: Data("""
-    { "schedule": { "command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 60 } }
+    { "schedule": { "command": ["\(shell)", "{dir}/run.sh"], "every_minutes": 60 } }
     """.utf8))
     let now = Date()
     func plugin(_ status: PluginStatus?) -> Plugin {
@@ -214,10 +219,10 @@ private func plugin(_ status: PluginStatus?, staleAfterHours: Double? = 24) -> P
 
     // The schedule shares its permission with a button running the same command, and {dir} expands.
     let scheduled = try #require(plugin(nil).scheduledAction)
-    let button = PluginAction(id: "refresh", title: "Check now", command: ["/bin/zsh", "{dir}/run.sh"])
+    let button = PluginAction(id: "refresh", title: "Check now", command: [shell, "{dir}/run.sh"])
     #expect(scheduled.permissionKey(pluginID: "p") == button.permissionKey(pluginID: "p"))
     #expect(scheduled.target(directory: "/Users/me/Plugins/p")
-            == .command(executable: URL(fileURLWithPath: "/bin/zsh"), arguments: ["/Users/me/Plugins/p/run.sh"]))
+            == .command(executable: URL(fileURLWithPath: shell), arguments: ["/Users/me/Plugins/p/run.sh"]))
 }
 
 @Test func joinsOnlyTheSectionRightAbove() {
@@ -360,4 +365,21 @@ private func tempDirectory(_ name: String) throws -> URL {
     let before = PluginStorage.codeHash(directory: folder)
     try Data(#"{"SLOW": 9}"#.utf8).write(to: folder.appendingPathComponent("settings.json"))
     #expect(PluginStorage.codeHash(directory: folder) == before)
+}
+
+@Test func catalogEntriesDeclareTheirPlatforms() throws {
+    let json = #"""
+    {"version": 1, "plugins": [
+      {"id": "any", "name": "A", "description": "d", "files": []},
+      {"id": "mac", "name": "M", "description": "d", "platforms": ["macos"], "files": []},
+      {"id": "lin", "name": "L", "description": "d", "platforms": ["linux"], "files": []}
+    ]}
+    """#
+    let catalog = try JSONDecoder().decode(PluginCatalog.self, from: Data(json.utf8))
+    let here = catalog.plugins.filter(\.isAvailableHere).map(\.id)
+    #if os(Linux)
+    #expect(here == ["any", "lin"])
+    #else
+    #expect(here == ["any", "mac"])
+    #endif
 }

@@ -175,6 +175,7 @@ public enum TimestampTool {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.isEmpty || text.lowercased() == "now" || text.lowercased() == "ora" { return Result(date: now) }
         if let number = Double(text) {
+            guard number.isFinite, abs(number) <= 1e15 else { return nil }
             // > 10^11 can't be seconds (year 5138): treat as milliseconds.
             return Result(date: Date(timeIntervalSince1970: abs(number) > 1e11 ? number / 1000 : number))
         }

@@ -5,6 +5,7 @@
   "description": "The latest workflow run of your repositories: red as soon as CI fails.",
   "author": "Railside",
   "tags": ["developer"],
+  "platforms": ["macos", "linux"],
   "stale_after_hours": 2,
   "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 10},
   "settings": [

@@ -5,6 +5,7 @@
   "description": "Your sites: up, fast, and how many days their HTTPS certificate has left.",
   "author": "Railside",
   "tags": ["web", "developer"],
+  "platforms": ["macos", "linux"],
   "stale_after_hours": 1,
   "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 5},
   "settings": [

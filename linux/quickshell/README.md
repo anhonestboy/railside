@@ -1,4 +1,4 @@
-# Railside for Linux — Quickshell prototype
+# Railside for Linux (beta)
 
 A slim black rail on the right edge of the screen with live metric rings, like the macOS app.
 Hover a ring for a tooltip; click it and the rail grows into a panel. Click the same ring, press
@@ -157,34 +157,59 @@ shows the line to copy, and says when your config already starts it.
 Italian strings come from `Resources/it.lproj/Localizable.strings` (the Mac's own table), plus
 `linux-it.json` for the few Linux-only strings.
 
+## Install
+
+From a checkout of this repository (per user, no `sudo`):
+
+```sh
+linux/install.sh               # builds the CLI and installs everything
+linux/install.sh --uninstall   # removes it again (settings are kept)
+```
+
+It builds `railside` with Swift 6 if it's installed, otherwise in a `swift:6.1` container with
+podman or docker (the first run downloads about 3 GB), then installs:
+
+| Path | What |
+|---|---|
+| `~/.local/bin/railside` | the CLI (the panel runs `railside watch`) |
+| `~/.local/share/railside/linux/quickshell` | the panel |
+| `~/.local/share/railside/Resources` | translations and icon |
+| `~/.local/share/fonts/MaterialSymbolsRounded.ttf` | icon font, only if it's missing |
+
+Settings, notes and plugin permissions live in `~/.config/railside` and
+`~/.local/share/Railside`; the installer never touches them. Run it again to update; it restarts
+a running panel. `--binary PATH` installs an already built `railside-cli` instead of building.
+
 ## Requirements
 
-- Quickshell 0.3.x on a wlroots/Hyprland compositor (uses layer-shell and `HyprlandFocusGrab`;
-  on other compositors click-outside-to-close will not work, everything else should)
-- The `railside` CLI, found as `$RAILSIDE_BIN`, then on `PATH`, then `~/.local/bin/railside`:
-
-  ```sh
-  podman run --rm -v ~/Dev/railside-linux:/src:Z -w /src docker.io/library/swift:6.1 \
-      swift build -c release --product railside-cli --static-swift-stdlib
-  install -m755 .build/release/railside-cli ~/.local/bin/railside
-  git checkout -- Package.resolved   # the Linux build rewrites it; never commit that
-  ```
-
+- Quickshell 0.3.x with Qt 6.9 or later (Fedora: `sudo dnf install quickshell`), on a
+  wlroots/Hyprland compositor: it uses layer-shell and `HyprlandFocusGrab`; on other compositors
+  click-outside-to-close won't work, everything else should.
+- `wl-clipboard` for the Clipboard section, `zsh` for plugins.
+- The `railside` CLI, found as `$RAILSIDE_BIN`, then on `PATH`, then `~/.local/bin/railside`
+  (the installer puts it there).
 - Fonts (optional): *Inter* for text and *Material Symbols Rounded* for the icons. Without them
   Qt's default font and plain glyphs are used.
+
+Tested on Fedora Asahi Remix (MacBook Pro M1 Pro) with Hyprland 0.57 and Quickshell 0.3.2. The
+CLI is also built and tested on x86_64 in CI. Other machines and desktops are untested: reports
+welcome.
 
 ## Run / stop
 
 ```sh
-qs -p ~/Dev/railside-linux/linux/quickshell                 # foreground, logs to the terminal
-setsid -f qs -p ~/Dev/railside-linux/linux/quickshell > /tmp/railside-qs.log 2>&1   # detached
-qs -p ~/Dev/railside-linux/linux/quickshell -d -n          # or: daemonize, no duplicate
-qs kill -p ~/Dev/railside-linux/linux/quickshell           # stop it (other qs configs keep running)
-qs log -p ~/Dev/railside-linux/linux/quickshell            # read its log
+qs -p ~/.local/share/railside/linux/quickshell                 # foreground, logs to the terminal
+setsid -f qs -p ~/.local/share/railside/linux/quickshell > /tmp/railside-qs.log 2>&1   # detached
+qs -p ~/.local/share/railside/linux/quickshell -d -n          # or: daemonize, no duplicate
+qs kill -p ~/.local/share/railside/linux/quickshell           # stop it (other qs configs keep running)
+qs log -p ~/.local/share/railside/linux/quickshell            # read its log
 ```
 
-It runs as its own Quickshell config and does not touch `~/.config/quickshell`. Quickshell
-reloads the QML on save. Environment variables:
+From a checkout you can also run `qs -p linux/quickshell` directly while developing (Quickshell
+reloads the QML on save).
+
+It runs as its own Quickshell config and does not touch `~/.config/quickshell`. Environment
+variables:
 
 | Variable | Effect |
 |---|---|
@@ -196,18 +221,18 @@ To start it at login, add to your Hyprland config (Lua, Hyprland ≥ 0.55):
 
 ```lua
 hl.on("hyprland.start", function()
-    hl.exec_cmd("qs -p ~/Dev/railside-linux/linux/quickshell -d -n")
+    hl.exec_cmd("qs -p ~/.local/share/railside/linux/quickshell -d -n")
 end)
 ```
 
-(legacy `hyprland.conf`: `exec-once = qs -p ~/Dev/railside-linux/linux/quickshell -d -n`)
+(legacy `hyprland.conf`: `exec-once = qs -p ~/.local/share/railside/linux/quickshell -d -n`)
 
 ## IPC
 
-Target `railside`. Add `-p ~/Dev/railside-linux/linux/quickshell` so `qs` finds the instance:
+Target `railside`. Add `-p ~/.local/share/railside/linux/quickshell` so `qs` finds the instance:
 
 ```sh
-Q="qs ipc -p $HOME/Dev/railside-linux/linux/quickshell call railside"
+Q="qs ipc -p $HOME/.local/share/railside/linux/quickshell call railside"
 $Q toggle                    # show / hide the whole rail
 $Q show
 $Q hide
@@ -220,7 +245,7 @@ $Q settings sections         # open Settings on a page: general | rail | section
 $Q open settings             # same, on General
 $Q status                    # "live · dev", "missing · railside CLI not found…", …
 $Q focus                     # the panel's focused item while it holds the keyboard, else "" (tests)
-qs ipc -p ~/Dev/railside-linux/linux/quickshell show   # list the functions
+qs ipc -p ~/.local/share/railside/linux/quickshell show   # list the functions
 ```
 
 ### Suggested key binds
@@ -228,7 +253,7 @@ qs ipc -p ~/Dev/railside-linux/linux/quickshell show   # list the functions
 Not installed automatically. For a Lua config (`~/.config/hypr/hyprland.lua`, Hyprland 0.55+):
 
 ```lua
-local rs = "qs ipc -p ~/Dev/railside-linux/linux/quickshell call railside "
+local rs = "qs ipc -p ~/.local/share/railside/linux/quickshell call railside "
 hl.bind("SUPER + ALT + N", hl.dsp.exec_cmd(rs .. "toggleModule health"), { description = "Railside: open/close" })
 hl.bind("SUPER + ALT + D", hl.dsp.exec_cmd(rs .. "toggleModule dev"),    { description = "Railside: dev servers" })
 hl.bind("SUPER + ALT + P", hl.dsp.exec_cmd(rs .. "toggleModule processes"), { description = "Railside: processes" })
@@ -239,7 +264,7 @@ hl.bind("SUPER + ALT + B", hl.dsp.exec_cmd(rs .. "toggle"),             { descri
 Legacy `hyprland.conf`:
 
 ```ini
-$rs = qs ipc -p ~/Dev/railside-linux/linux/quickshell call railside
+$rs = qs ipc -p ~/.local/share/railside/linux/quickshell call railside
 bind = SUPER ALT, N, exec, $rs toggleModule health
 bind = SUPER ALT, D, exec, $rs toggleModule dev
 bind = SUPER ALT, P, exec, $rs toggleModule processes

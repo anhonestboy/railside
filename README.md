@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://github.com/anhonestboy/railside/actions/workflows/ci.yml"><img src="https://github.com/anhonestboy/railside/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-black" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/Linux-beta-yellow" alt="Linux beta">
   <img src="https://img.shields.io/badge/Swift-6-orange" alt="Swift 6">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
@@ -93,6 +94,21 @@ itself (Sparkle, signed with EdDSA); the Homebrew build runs `brew upgrade` for 
 
 **Shortcut:** <kbd>⌥</kbd><kbd>⌘</kbd><kbd>N</kbd> opens and closes the panel from any app.
 **Settings:** menu bar icon → Settings…, or the gear in the panel.
+
+### Linux (beta)
+
+The same rail on Linux, rebuilt with [Quickshell](https://quickshell.org) for Wayland
+compositors (developed on Hyprland, on Fedora Asahi Remix). The `railside` CLI and the plugins
+are the same as on the Mac.
+
+```sh
+git clone https://github.com/anhonestboy/railside && cd railside
+linux/install.sh
+```
+
+Requirements, start at login, keyboard shortcuts and what differs from the Mac:
+[linux/quickshell/README.md](linux/quickshell/README.md). It's a beta: tested on one machine so
+far, and there are no prebuilt packages yet.
 
 ## Privacy
 

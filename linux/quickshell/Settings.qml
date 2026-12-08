@@ -89,11 +89,22 @@ Singleton {
         blockLoading: true
         printErrors: false
         onLoaded: {
-            try { settings.apply(JSON.parse(text())); }
-            catch (e) { console.warn("railside: settings.json unreadable, using defaults:", e); }
+            const raw = text();
+            try { settings.apply(JSON.parse(raw)); }
+            catch (e) {
+                // Keep the user's file before the first save replaces it with defaults.
+                console.warn("railside: settings.json unreadable, using defaults (copy kept in settings.json.broken):", e);
+                backup.setText(raw);
+            }
             settings.loaded = true;
         }
         onLoadFailed: settings.loaded = true   // first run: defaults, written on first change
+    }
+
+    FileView {
+        id: backup
+        path: settings.path + ".broken"
+        printErrors: false
     }
 
     Timer {
@@ -101,6 +112,8 @@ Singleton {
         interval: 300
         onTriggered: file.setText(settings.serialize())
     }
+    // A reload or quit inside the debounce window would drop the last change.
+    Component.onDestruction: if (saveTimer.running) file.setText(settings.serialize())
 
     function reset(key) {
         if (key === "layout") layout = defaultLayout.slice();
