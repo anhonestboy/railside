@@ -154,7 +154,8 @@ func runWatch(_ arguments: [String]) async -> Never {
         guard let index = arguments.firstIndex(of: name), index + 1 < arguments.count else { return nil }
         return arguments[index + 1]
     }
-    let interval = max(0.5, value("--interval").flatMap(Double.init) ?? 2)
+    let parsed = value("--interval").flatMap(Double.init) ?? 2
+    let interval = min(86_400, max(0.5, parsed.isFinite ? parsed : 2))
     let top = max(0, value("--top").flatMap(Int.init) ?? 8)
     let once = arguments.contains("--once")
 

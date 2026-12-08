@@ -341,7 +341,12 @@ ColumnLayout {
         action: root.pending
         onCancel: root.pending = null
         onAllow: {
-            const a = root.p.actions.find(x => x.id === root.pending.id) || root.pending;
+            // Grant only what the card showed: if the plugin changed meanwhile, ask again.
+            const a = root.p.actions.find(x => x.id === root.pending.id);
+            if (!a || a.permissionKey !== root.pending.permissionKey) {
+                root.pending = a && a.requiresPermission ? a : null;
+                return;
+            }
             PluginStore.allow(a);
             PluginStore.perform(a, root.p);
             root.pending = null;

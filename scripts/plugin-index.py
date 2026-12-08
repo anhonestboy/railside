@@ -57,6 +57,11 @@ def entry(folder):
         "symbol": manifest.get("symbol"),
         "tags": manifest.get("tags", []),
     }
+    platforms = manifest.get("platforms")
+    if platforms is not None:
+        if not platforms or any(p not in ("macos", "linux") for p in platforms):
+            fail(f"{folder}/manifest.json: \"platforms\" lists \"macos\" and/or \"linux\"")
+        result["platforms"] = platforms
     if os.path.exists(os.path.join(path, "screenshot.png")):
         result["screenshot"] = f"{folder}/screenshot.png"
     result["files"] = files

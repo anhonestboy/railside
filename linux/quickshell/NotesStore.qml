@@ -68,6 +68,7 @@ Singleton {
         interval: 600
         onTriggered: if (store.loaded) file.setText(store.serialize())
     }
+    Component.onDestruction: if (saveTimer.running && store.loaded) file.setText(store.serialize())
 
     FileView {
         id: file

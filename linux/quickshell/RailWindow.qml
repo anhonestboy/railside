@@ -94,7 +94,7 @@ PanelWindow {
             anchors.fill: parent
             visible: Settings.holidayLights && seasonActive
             readonly property bool seasonActive: {
-                const d = new Date();
+                const d = new Date(Theme.now);   // ticks every 30 s, so the season follows the date
                 return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 7);
             }
             flare: Theme.railFlare
@@ -218,7 +218,12 @@ PanelWindow {
         readonly property Item target: Tips.target
         readonly property bool side: !!target && target.placement === "side"
         lines: target ? target.content : []
-        shown: !!target && !Ui.railHidden && !(side && Ui.expanded)
+        // Only targets inside this window: the Settings window's tooltips report to Tips too.
+        readonly property bool inRail: {
+            for (let p = target; p; p = p.parent) if (p === win.contentItem) return true;
+            return false;
+        }
+        shown: !!target && inRail && !Ui.railHidden && !(side && Ui.expanded)
         arrow: side ? (win.left ? "left" : "right") : "none"
         x: anchorX
         y: anchorY

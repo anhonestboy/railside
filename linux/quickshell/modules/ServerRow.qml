@@ -86,9 +86,11 @@ Rectangle {
                 visible: !row.hovering
                 spacing: 4
                 Repeater {
-                    model: row.server ? row.server.ports.slice(0, 2) : []
+                    // A count, not a fresh array: the chips survive the 2 s refreshes.
+                    model: row.server ? Math.min(2, row.server.ports.length) : 0
                     Rectangle {
-                        required property var modelData
+                        required property int index
+                        readonly property var modelData: row.server ? row.server.ports[index] : 0
                         implicitWidth: portText.implicitWidth + 14
                         width: implicitWidth
                         height: 21

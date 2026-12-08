@@ -5,6 +5,7 @@
   "description": "Outdated Homebrew formulae and apps, with an Upgrade all button.",
   "author": "Railside",
   "tags": ["developer"],
+  "platforms": ["macos"],
   "stale_after_hours": 48,
   "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 360},
   "actions": [

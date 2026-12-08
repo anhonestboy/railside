@@ -60,7 +60,8 @@ struct ProcessSampler {
     }
 #else
     // Linux: CPU time comes in clock ticks (usually 100 per second).
-    init() { self.numer = 1_000_000_000; self.denom = ProcFS.clockTicks }
+    // Divide first: ticks × 10⁹ would wrap after ~5.8 CPU-years.
+    init() { self.numer = 1_000_000_000 / max(ProcFS.clockTicks, 1); self.denom = 1 }
 #endif
 
     mutating func sample() -> [ProcessRecord] {

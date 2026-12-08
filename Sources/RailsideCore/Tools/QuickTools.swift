@@ -95,6 +95,6 @@ public enum QuickTools {
 public extension LoremIpsum {
     /// The seed the macOS Lorem tool uses for a count and unit.
     static func seed(count: Int, unit: Unit) -> UInt64 {
-        UInt64(max(0, count * 31 + unit.rawValue.count))
+        UInt64(max(0, min(count, 200) * 31 + unit.rawValue.count))
     }
 }

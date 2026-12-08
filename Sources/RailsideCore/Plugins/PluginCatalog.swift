@@ -23,7 +23,19 @@ public struct PluginCatalog: Codable, Sendable, Equatable {
         public var tags: [String]?
         /// Image path relative to the catalog folder.
         public var screenshot: String?
+        /// "macos" and/or "linux"; nil means every platform.
+        public var platforms: [String]?
         public var files: [File]
+
+        /// Whether the plugin runs on the platform Railside is running on.
+        public var isAvailableHere: Bool {
+            guard let platforms else { return true }
+            #if os(Linux)
+            return platforms.contains("linux")
+            #else
+            return platforms.contains("macos")
+            #endif
+        }
 
         public struct File: Codable, Sendable, Equatable {
             public var path: String
@@ -41,6 +53,7 @@ public struct PluginCatalog: Codable, Sendable, Equatable {
         let pinned = await pinnedToLatestCommit(url) ?? url
         let data = try await download(pinned)
         var catalog = try JSONDecoder().decode(PluginCatalog.self, from: data)
+        catalog.plugins = catalog.plugins.filter(\.isAvailableHere) // e.g. Time Machine is macOS-only
         catalog.source = pinned
         return catalog
     }

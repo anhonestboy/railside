@@ -11,11 +11,14 @@
         "photography",
         "backup"
       ],
+      "platforms": [
+        "macos"
+      ],
       "screenshot": "capture-one-backups/screenshot.png",
       "files": [
         {
           "path": "manifest.json",
-          "sha256": "2bf4458d6b42f7b20a04e4d2acde47b18e8d4e17d3271df4ec0ec948dc591940"
+          "sha256": "8626e19b02f877f25c8bcfc3c21f20ac3982e4a5ec69ddb10d907317552e22a7"
         },
         {
           "path": "run.sh",
@@ -33,11 +36,15 @@
         "disks",
         "backup"
       ],
+      "platforms": [
+        "macos",
+        "linux"
+      ],
       "screenshot": "disk-space/screenshot.png",
       "files": [
         {
           "path": "manifest.json",
-          "sha256": "e85143f90b4b156d48a7e46d8d55f001a23671295e3d0dff97e9e45dd16b920f"
+          "sha256": "1640508791daed8ed54b9f360bf46ced85b01046efdb9ac7b323f96391989555"
         },
         {
           "path": "run.sh",
@@ -54,11 +61,15 @@
       "tags": [
         "developer"
       ],
+      "platforms": [
+        "macos",
+        "linux"
+      ],
       "screenshot": "github-actions/screenshot.png",
       "files": [
         {
           "path": "manifest.json",
-          "sha256": "641d97e8f2293e526e22300d28fa22c589c21d50effeda853743caec95c7d4c1"
+          "sha256": "50604d0f2cfe3da6d09ed682ca5ec690cdfb389fbb3f919555ed852a64668e60"
         },
         {
           "path": "run.sh",
@@ -75,11 +86,14 @@
       "tags": [
         "developer"
       ],
+      "platforms": [
+        "macos"
+      ],
       "screenshot": "homebrew/screenshot.png",
       "files": [
         {
           "path": "manifest.json",
-          "sha256": "e92433d24a30bb337744fea9b110bd37e2dfac843b8dae8d8638edd7bafbbd7a"
+          "sha256": "5cab5565ccff3ae8c83f1995479d784bb9e6be2007430a1d91135a5bc28deb8d"
         },
         {
           "path": "run.sh",
@@ -97,11 +111,14 @@
         "photography",
         "backup"
       ],
+      "platforms": [
+        "macos"
+      ],
       "screenshot": "lightroom-backups/screenshot.png",
       "files": [
         {
           "path": "manifest.json",
-          "sha256": "0bf983ecf22aef474491ba7153c02d73a8225d9f08c606a3965825490b0015fa"
+          "sha256": "701535c5ac1aeacbf9302208d61897859ebfb15a73d6b8100d600d7cb4fde90e"
         },
         {
           "path": "run.sh",
@@ -119,11 +136,14 @@
         "backup",
         "macos"
       ],
+      "platforms": [
+        "macos"
+      ],
       "screenshot": "time-machine/screenshot.png",
       "files": [
         {
           "path": "manifest.json",
-          "sha256": "990d0c92da0025b996517cacc788378a33925473b177e250729ca2228f219cba"
+          "sha256": "9e89284035afabf51a07212b63247a593c8261bb461166d2ec99493e3d318e87"
         },
         {
           "path": "run.sh",
@@ -141,15 +161,19 @@
         "web",
         "developer"
       ],
+      "platforms": [
+        "macos",
+        "linux"
+      ],
       "screenshot": "website-uptime/screenshot.png",
       "files": [
         {
           "path": "manifest.json",
-          "sha256": "f1e2a4a4c23ab186b09ba43701803f312863e034564c38338c0ce1508c67cd95"
+          "sha256": "0a38acfbfdc85132d25c4acf4c4fa346911d1e277034205a541dc039f20737bc"
         },
         {
           "path": "run.sh",
-          "sha256": "e565cd103f2bdaf15eb653b10932e1bd72c50fab3500f282db52ca9dbf9d8f99"
+          "sha256": "ff4ef959e837c1e6ea0e2db997c1cc16c3b83ced3205116b6a0763214309301b"
         }
       ]
     }

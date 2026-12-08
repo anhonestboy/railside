@@ -15,6 +15,8 @@ ColumnLayout {
     // Asahi exposes no CPU sensor: the dial shows the hottest sensor instead.
     readonly property var headline: Store.headlineTemp
     property bool showAll: false
+    // Keyed by label: rows coming and going (hottest core, battery) don't rebuild the others.
+    Keyed { id: summary; source: root.summaryRows; keyOf: r => r[0] }
 
     readonly property var summaryRows: {
         if (!th) return [];
@@ -161,11 +163,12 @@ ColumnLayout {
         padding: 10
         spacing: 2
         Repeater {
-            model: root.summaryRows.length
+            model: summary.model
             SensorBar {
-                required property int index
-                label: root.summaryRows[index] ? root.summaryRows[index][0] : ""
-                celsius: root.summaryRows[index] ? root.summaryRows[index][1] : 0
+                required property string key
+                readonly property var row: summary.byKey[key]
+                label: row ? row[0] : ""
+                celsius: row ? row[1] : 0
             }
         }
         Label {
