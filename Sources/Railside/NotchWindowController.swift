@@ -147,9 +147,14 @@ final class NotchWindowController {
         let mouse = NSEvent.mouseLocation
         let frame = panel.frame
         if state.isRailHidden {
-            // Reveal when the cursor rests on the screen edge next to the handle.
+            // Reveal when the cursor rests on the screen edge, within the reveal area (Settings → Side rail).
             awayTime = 0
-            if frame.insetBy(dx: -4, dy: -40).contains(mouse) {
+            let nearEdge = frame.insetBy(dx: -4, dy: 0).minX <= mouse.x && mouse.x <= frame.insetBy(dx: -4, dy: 0).maxX
+            let screen = panel.screen?.frame ?? frame
+            let inZone = settings.revealZone == 0
+                ? (screen.minY...screen.maxY).contains(mouse.y)
+                : abs(mouse.y - frame.midY) <= settings.revealZone / 2
+            if nearEdge && inZone {
                 edgeTime += Self.autoHideTick
                 if edgeTime >= settings.revealDelay {
                     edgeTime = 0

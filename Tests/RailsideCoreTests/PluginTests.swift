@@ -314,3 +314,44 @@ private func tempDirectory(_ name: String) throws -> URL {
     #expect(catalog.plugins.count >= 7)
     #expect(catalog.plugins.allSatisfy { $0.files.contains { $0.path == "run.sh" } && !$0.description.isEmpty })
 }
+
+// MARK: - Settings
+
+@Test func pluginSettingsResolveAndExport() throws {
+    let folder = try tempDirectory("settings")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let manifest = try PluginStorage.decoder().decode(PluginManifest.self, from: Data("""
+    { "settings": [
+        { "key": "URLS", "title": "Sites", "type": "list" },
+        { "key": "SLOW", "title": "Slow", "type": "number", "default": 3 },
+        { "key": "DIR", "title": "Folder", "type": "folder", "default": "~/Pictures" },
+        { "key": "ON", "title": "On", "type": "toggle", "default": true },
+        { "key": "PATH", "title": "Nope", "type": "text" },
+        { "key": "lower", "title": "Nope", "type": "text" } ] }
+    """.utf8))
+    let plugin = Plugin(id: "p", directory: folder, manifest: manifest)
+
+    // Defaults; invalid or reserved keys are ignored.
+    var resolved = PluginStorage.resolvedSettings(plugin)
+    #expect(resolved.map(\.setting.key) == ["URLS", "SLOW", "DIR", "ON"])
+    #expect(resolved[2].value == .string(NSHomeDirectory() + "/Pictures"))
+
+    // Saved values win, and a hand-edited file is coerced to the right types.
+    try Data(#"{"URLS": ["https://a.example", "https://b.example/it's"], "SLOW": "2.5", "ON": "no"}"#.utf8)
+        .write(to: folder.appendingPathComponent("settings.json"))
+    resolved = PluginStorage.resolvedSettings(plugin)
+    #expect(resolved[0].value == .list(["https://a.example", "https://b.example/it's"]))
+    #expect(resolved[1].value == .number(2.5))
+    #expect(resolved[3].value == .bool(false))
+
+    let shell = PluginStorage.shellAssignments(plugin)
+    #expect(shell.contains(#"URLS=(https://a.example 'https://b.example/it'\''s')"#))
+    #expect(shell.contains("SLOW=2.5"))
+    #expect(shell.contains("ON=0"))
+    #expect(PluginStorage.environment(plugin)["URLS"] == "https://a.example\nhttps://b.example/it's")
+
+    // Settings are data, not code: changing them keeps the command's permission.
+    let before = PluginStorage.codeHash(directory: folder)
+    try Data(#"{"SLOW": 9}"#.utf8).write(to: folder.appendingPathComponent("settings.json"))
+    #expect(PluginStorage.codeHash(directory: folder) == before)
+}

@@ -42,7 +42,7 @@ def entry(folder):
     for directory, subdirs, names in os.walk(path):
         subdirs[:] = sorted(d for d in subdirs if not d.startswith("."))
         for name in sorted(names):
-            if name.startswith(".") or name in ("status.json", "screenshot.png"):
+            if name.startswith(".") or name in ("status.json", "settings.json", "screenshot.png"):
                 continue
             full = os.path.join(directory, name)
             with open(full, "rb") as handle:

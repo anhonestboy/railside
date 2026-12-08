@@ -99,10 +99,12 @@ public struct PluginCatalog: Codable, Sendable, Equatable {
         try JSONEncoder().encode(Record(files: entry.files)).write(to: staging.appendingPathComponent(recordName))
 
         if fm.fileExists(atPath: destination.path) {
-            // Keep the last status, and the user's edits next to the new files.
-            let status = destination.appendingPathComponent("status.json")
-            if fm.fileExists(atPath: status.path) {
-                try? fm.copyItem(at: status, to: staging.appendingPathComponent("status.json"))
+            // Keep the last status and the user's settings, and their edits next to the new files.
+            for kept in ["status.json", "settings.json"] {
+                let file = destination.appendingPathComponent(kept)
+                if fm.fileExists(atPath: file.path) {
+                    try? fm.copyItem(at: file, to: staging.appendingPathComponent(kept))
+                }
             }
             let installed = installedRecord(destination)?.files ?? []
             for file in entry.files {
@@ -171,7 +173,7 @@ public struct PluginCatalog: Codable, Sendable, Equatable {
         let parts = path.split(separator: "/", omittingEmptySubsequences: false)
         return !path.isEmpty && !path.hasPrefix("/") && path.count < 200
             && parts.allSatisfy { !$0.isEmpty && !$0.hasPrefix(".") }
-            && !["status.json"].contains(path)
+            && !["status.json", "settings.json"].contains(path)
     }
 
     private static func download(_ url: URL) async throws -> Data {

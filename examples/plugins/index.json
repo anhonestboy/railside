@@ -15,11 +15,11 @@
       "files": [
         {
           "path": "manifest.json",
-          "sha256": "a3526d48cfafbf8a66f69ab3d66b7ce9cc09e2ae3dfd05ef652a3ec74eefdacf"
+          "sha256": "2bf4458d6b42f7b20a04e4d2acde47b18e8d4e17d3271df4ec0ec948dc591940"
         },
         {
           "path": "run.sh",
-          "sha256": "c3dc7958d06ae49b6e5c8a023248d2f959b529e15ebf80e1696fd95eff72bac1"
+          "sha256": "d65b5b931741661e9dee15252e1bb1e4f57368666d5c678fc08098884c436bee"
         }
       ]
     },
@@ -37,11 +37,11 @@
       "files": [
         {
           "path": "manifest.json",
-          "sha256": "cc7f229b97f6f5759c4d826f017b31a60c9e8dafcb4510f9c8b542e121b6f246"
+          "sha256": "e85143f90b4b156d48a7e46d8d55f001a23671295e3d0dff97e9e45dd16b920f"
         },
         {
           "path": "run.sh",
-          "sha256": "1a91be393d97290eadd691110b904d1f14f10a08a71c162e328bd5851d2ed542"
+          "sha256": "354745aa30d0a644b3bcb75c81c57fcff1cd124c1c6c6eb4987cdb20b6f1e2dc"
         }
       ]
     },
@@ -58,11 +58,11 @@
       "files": [
         {
           "path": "manifest.json",
-          "sha256": "defbb1b29ecefff896a9b2cbf329705de27daaf4a7d41b535e5fa7d93f766440"
+          "sha256": "641d97e8f2293e526e22300d28fa22c589c21d50effeda853743caec95c7d4c1"
         },
         {
           "path": "run.sh",
-          "sha256": "95ec2599510351450752ead82eca608eaaf20ae248a9f85d44a3495ef5dd0d73"
+          "sha256": "48816e197556ab7bc1c32a97feb46834697f4be1a0e7358f9e55461ccc64068f"
         }
       ]
     },
@@ -101,11 +101,11 @@
       "files": [
         {
           "path": "manifest.json",
-          "sha256": "3a5eb456cceb50964ab06c01d7f9a5e69d3b0367fce216ddafeba08cefc80036"
+          "sha256": "0bf983ecf22aef474491ba7153c02d73a8225d9f08c606a3965825490b0015fa"
         },
         {
           "path": "run.sh",
-          "sha256": "640c644243ed769dfb8d770eea36894d442e87926a2d00100ae717fe7c637954"
+          "sha256": "5848c5f9d585cbf08ee04332a5891b230d5220873c154091d62863e1a78de468"
         }
       ]
     },
@@ -145,11 +145,11 @@
       "files": [
         {
           "path": "manifest.json",
-          "sha256": "676746ce81a124f9b2bcc7c898a4ddf28b4198b22c7a7cc571a12a04a9cea1ae"
+          "sha256": "f1e2a4a4c23ab186b09ba43701803f312863e034564c38338c0ce1508c67cd95"
         },
         {
           "path": "run.sh",
-          "sha256": "8e44dbc71e82212b8b265db4c0cc9824cf5fa6c92d95056ae8dd334fb0b6efef"
+          "sha256": "e565cd103f2bdaf15eb653b10932e1bd72c50fab3500f282db52ca9dbf9d8f99"
         }
       ]
     }

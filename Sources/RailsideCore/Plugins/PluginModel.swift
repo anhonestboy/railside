@@ -44,9 +44,11 @@ public struct PluginManifest: Codable, Sendable, Equatable {
     public var actions: [PluginAction]?
     /// A command Railside runs by itself every N minutes (after the user allowed it once).
     public var schedule: PluginSchedule?
+    /// Options the user edits in Settings → Plugins, saved in settings.json.
+    public var settings: [PluginSetting]?
 
     enum CodingKeys: String, CodingKey {
-        case version, id, name, symbol, description, author, actions, schedule
+        case version, id, name, symbol, description, author, actions, schedule, settings
         case staleAfterHours = "stale_after_hours"
     }
 

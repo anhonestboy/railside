@@ -7,9 +7,14 @@
   "tags": ["photography", "backup"],
   "stale_after_hours": 30,
   "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 360},
+  "settings": [
+    {"key": "CATALOG_DIRS", "title": "Catalog folders", "type": "folders", "help": "Where your .cocatalog files are (searched 4 levels deep).", "default": ["~/Pictures"]},
+    {"key": "MIRRORS", "title": "Copies made by other tools", "type": "folders", "help": "Carbon Copy Cloner, ChronoSync or rsync destinations of your catalogs.", "default": []},
+    {"key": "MAX_DAYS", "title": "Orange after (days)", "type": "number", "help": "Age of Capture One's own backup, when there's no up-to-date copy.", "default": 8},
+    {"key": "BACKUP_DIR", "title": "Capture One backup folder", "type": "folder", "default": "~/Library/Application Support/Capture One/Backups"}
+  ],
   "actions": [
     {"id": "refresh", "title": "Check now", "symbol": "arrow.clockwise", "command": ["/bin/zsh", "{dir}/run.sh"]},
-    {"id": "backups", "title": "Show backups", "reveal": "~/Library/Application Support/Capture One/Backups"},
-    {"id": "edit", "title": "Edit settings", "symbol": "pencil", "reveal": "{dir}/run.sh"}
+    {"id": "backups", "title": "Show backups", "reveal": "~/Library/Application Support/Capture One/Backups"}
   ]
 }

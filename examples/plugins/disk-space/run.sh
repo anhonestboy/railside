@@ -2,11 +2,6 @@
 # Disk space: free space on your Mac and on every external disk, and an alarm when a disk you
 # rely on (backup drive, photo archive) isn't connected.
 
-# ---- Settings ------------------------------------------------------------------------------
-WARN_BELOW=15          # % free → orange
-ERROR_BELOW=5          # % free → red
-REQUIRED=()            # disks that must be connected, e.g. REQUIRED=("Photos" "Backup")
-
 # ---- Railside plumbing (same in every example) -------------------------------------------
 ID=${0:A:h:t}                                    # plugin id = this folder's name
 railside_cli() {                                 # the CLI of the running app, so versions match
@@ -17,6 +12,7 @@ railside_cli() {                                 # the CLI of the running app, s
 }
 RS=$(railside_cli)
 report() { "$RS" status "$ID" --quiet "$@" }
+eval "$("$RS" settings "$ID" 2>/dev/null)"         # settings: Railside → Settings → Plugins
 # -----------------------------------------------------------------------------------------
 
 human() { # KB → "1.2 TB"

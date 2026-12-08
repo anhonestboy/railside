@@ -139,7 +139,7 @@ Dev conveniences (environment variables, read at launch):
 | Variable | Effect |
 |---|---|
 | `RAILSIDE_OPEN=<module>` | open a section (`health`, `dev`, `processes`, `sensors`, `apps`, `folders`, `shelf`, `clipboard`, `notes`, `tools`) |
-| `RAILSIDE_SETTINGS=<page>` | open Settings (`general`, `rail`, `sections`, `about`) |
+| `RAILSIDE_SETTINGS=<page>` | open Settings (`general`, `rail`, `sections`, `plugins`, `updates`, `about`; `plugins/<id>` opens a plugin's settings) |
 | `RAILSIDE_DEMO=1` | open → switch tab → close → reopen, to check animations |
 | `RAILSIDE_HOVER=gauge-cpu-ram` | fake hover, to check a tooltip |
 | `RAILSIDE_OPTION=1` | fake <kbd>⌥</kbd>, to check the launcher's edit mode |

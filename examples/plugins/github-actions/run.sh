@@ -2,10 +2,6 @@
 # GitHub Actions: the latest workflow run of each repository, red as soon as one fails.
 # Needs the GitHub CLI, logged in: brew install gh && gh auth login
 
-# ---- Settings ------------------------------------------------------------------------------
-REPOS=("owner/repo")   # e.g. REPOS=("anhonestboy/railside" "me/website")
-BRANCH=""              # only runs on this branch (empty = any branch)
-
 # ---- Railside plumbing (same in every example) -------------------------------------------
 ID=${0:A:h:t}                                    # plugin id = this folder's name
 railside_cli() {                                 # the CLI of the running app, so versions match
@@ -16,6 +12,7 @@ railside_cli() {                                 # the CLI of the running app, s
 }
 RS=$(railside_cli)
 report() { "$RS" status "$ID" --quiet "$@" }
+eval "$("$RS" settings "$ID" 2>/dev/null)"         # settings: Railside → Settings → Plugins
 # -----------------------------------------------------------------------------------------
 
 GH=$(command -v gh || print /opt/homebrew/bin/gh)
@@ -24,9 +21,9 @@ if [[ ! -x $GH ]] || ! "$GH" auth status >/dev/null 2>&1; then
     --error "gh is missing or not logged in" --fix "In a terminal: brew install gh && gh auth login"
   exit 1
 fi
-if [[ $REPOS == "owner/repo" ]]; then
+if (( ! ${#REPOS} )); then
   report --state warning --summary "Not configured" \
-    --warning "No repositories to watch" --fix "Edit REPOS at the top of ${0:A}"
+    --warning "No repositories to watch" --fix "Add them in Railside → Settings → Plugins → GitHub Actions → Settings"
   exit 0
 fi
 

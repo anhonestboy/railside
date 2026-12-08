@@ -117,16 +117,20 @@ private struct InstalledRow: View {
     let state: NotchState
     let showsDivider: Bool
 
+    private var hasSettings: Bool { !(plugin.manifest?.settings ?? []).isEmpty }
+    private var editing: Bool { hasSettings && catalog.editingSettings == plugin.id }
+
     var body: some View {
         let evaluation = plugin.evaluate(now: store.now)
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Image(systemName: plugin.symbol).font(.system(size: 14, weight: .semibold)).frame(width: 22)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: plugin.name).font(.system(size: 13, weight: .medium))
+                    Text(verbatim: plugin.name).font(.system(size: 13, weight: .medium)).lineLimit(1)
                     HStack(spacing: 5) {
                         Circle().fill(PluginText.tint(evaluation.state)).frame(width: 6, height: 6)
                         Text(PluginText.stateLabel(evaluation.state)).foregroundStyle(Theme.muted)
+                            .lineLimit(1).fixedSize()
                         if let description = plugin.manifest?.description {
                             Text(verbatim: "· " + description).foregroundStyle(Theme.faint).lineLimit(1)
                         }
@@ -136,15 +140,28 @@ private struct InstalledRow: View {
                         Text(message.text).font(.system(size: 11)).foregroundStyle(Theme.red)
                     }
                 }
+                .layoutPriority(1)
                 Spacer(minLength: 8)
                 IconButton(symbol: "folder", help: L("Show the plugin folder")) {
                     NSWorkspace.shared.activateFileViewerSelecting([plugin.directory])
                 }
-                PillButton(title: L("Show")) { state.open(plugin.moduleID) }
+                if hasSettings {
+                    PillButton(title: editing ? L("Close") : L("Settings")) {
+                        catalog.editingSettings = editing ? nil : plugin.id
+                    }
+                }
+                IconButton(symbol: "eye", help: L("Show on the rail")) { state.open(plugin.moduleID) }
                 ConfirmButton(title: L("Remove"), confirmTitle: L("Move to Trash?")) { catalog.remove(plugin) }
             }
             .padding(.vertical, 10)
             .padding(.horizontal, 14)
+            if editing {
+                PluginSettingsForm(plugin: plugin, store: store) { catalog.editingSettings = nil }
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 14)
+                    .padding(.leading, 34)
+                    .id(plugin.codeHash + plugin.id)
+            }
             if showsDivider { Rectangle().fill(Theme.hairline).frame(height: 0.5).padding(.leading, 48) }
         }
     }
@@ -274,5 +291,178 @@ private struct AccentPill: View {
                 .background(Capsule().fill(Theme.purple))
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Plugin settings
+
+/// The form for the settings a plugin declares in its manifest. Saving writes settings.json and
+/// runs the check again, so the result shows up right away.
+struct PluginSettingsForm: View {
+    let plugin: Plugin
+    let store: PluginStore
+    let close: () -> Void
+    @State private var values: [String: PluginSettingValue] = [:]
+    @State private var note: String?
+
+    private var settings: [PluginSetting] { (plugin.manifest?.settings ?? []).filter(\.hasValidKey) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(settings) { setting in
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(verbatim: setting.title).font(.system(size: 12, weight: .semibold))
+                    if let help = setting.help {
+                        Text(verbatim: help).font(.system(size: 11)).foregroundStyle(Theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    SettingField(setting: setting, value: binding(setting))
+                }
+            }
+            HStack(spacing: 8) {
+                if let note {
+                    Text(note).font(.system(size: 11)).foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer()
+                PillButton(title: L("Cancel"), action: close)
+                AccentPill(title: L("Save and check now")) { save() }
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.black.opacity(0.35)))
+        .onAppear(perform: load)
+    }
+
+    private func binding(_ setting: PluginSetting) -> Binding<PluginSettingValue> {
+        Binding(get: { values[setting.key] ?? setting.fallback }, set: { values[setting.key] = $0 })
+    }
+
+    private func load() {
+        values = Dictionary(PluginStorage.resolvedSettings(plugin).map { ($0.setting.key, $0.value) },
+                            uniquingKeysWith: { first, _ in first })
+    }
+
+    private func save() {
+        var cleaned: [String: PluginSettingValue] = [:]
+        for setting in settings {
+            let value = values[setting.key] ?? setting.fallback
+            switch setting.type {
+            case .list, .folders:
+                cleaned[setting.key] = .list(value.strings.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+            case .text, .folder:
+                cleaned[setting.key] = .string(value.text.trimmingCharacters(in: .whitespaces))
+            default:
+                cleaned[setting.key] = value
+            }
+        }
+        do {
+            try PluginStorage.saveSettings(cleaned, for: plugin)
+            if plugin.scheduledAction != nil && store.needsSchedulePermission(plugin) {
+                note = L("Saved. Open its ring on the rail and allow it to run to see the result.")
+            } else {
+                store.refresh(plugin)
+                close()
+            }
+        } catch {
+            note = error.localizedDescription
+        }
+    }
+}
+
+private struct SettingField: View {
+    let setting: PluginSetting
+    @Binding var value: PluginSettingValue
+
+    var body: some View {
+        switch setting.type {
+        case .text:
+            TextField(setting.placeholder ?? "", text: text).textFieldStyle(.roundedBorder).frame(maxWidth: 340)
+        case .number:
+            TextField(setting.placeholder ?? "", value: number, format: .number)
+                .textFieldStyle(.roundedBorder).frame(width: 90)
+        case .toggle:
+            Toggle("", isOn: toggle).toggleStyle(.switch).tint(Theme.purple).labelsHidden()
+        case .folder:
+            folderRow(value.strings.first ?? "", remove: { value = .string("") }) {
+                choose(multiple: false) { value = .string($0[0]) }
+            }
+        case .list:
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(value.strings.enumerated()), id: \.offset) { index, _ in
+                    HStack(spacing: 6) {
+                        TextField(setting.placeholder ?? "", text: item(index)).textFieldStyle(.roundedBorder)
+                        IconButton(symbol: "minus", help: L("Remove")) { removeItem(index) }
+                    }
+                    .frame(maxWidth: 380)
+                }
+                PillButton(title: L("Add")) { value = .list(value.strings + [""]) }
+            }
+        case .folders:
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(value.strings.enumerated()), id: \.offset) { index, path in
+                    folderRow(path, remove: { removeItem(index) }, choose: nil)
+                }
+                PillButton(title: L("Add folder…")) {
+                    choose(multiple: true) { picked in value = .list(value.strings + picked) }
+                }
+            }
+        }
+    }
+
+    private func folderRow(_ path: String, remove: @escaping () -> Void, choose: (() -> Void)?) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "folder").foregroundStyle(Theme.muted)
+            Text(verbatim: path.isEmpty ? L("None") : Format.abbreviatingHome(path))
+                .font(.system(size: 11.5, design: .monospaced))
+                .foregroundStyle(path.isEmpty ? Theme.faint : Theme.text)
+                .lineLimit(1).truncationMode(.middle)
+            Spacer(minLength: 6)
+            if let choose { PillButton(title: L("Choose…"), action: choose) }
+            if !path.isEmpty { IconButton(symbol: "xmark", help: L("Remove"), action: remove) }
+        }
+        .frame(maxWidth: 420)
+    }
+
+    private var text: Binding<String> {
+        Binding(get: { value.text }, set: { value = .string($0) })
+    }
+
+    private var number: Binding<Double> {
+        Binding(get: { if case .number(let n) = value { n } else { Double(value.text) ?? 0 } }, set: { value = .number($0) })
+    }
+
+    private var toggle: Binding<Bool> {
+        Binding(get: { if case .bool(let b) = value { b } else { value.text == "1" } }, set: { value = .bool($0) })
+    }
+
+    private func item(_ index: Int) -> Binding<String> {
+        Binding(get: { index < value.strings.count ? value.strings[index] : "" },
+                set: { new in
+                    var items = value.strings
+                    guard index < items.count else { return }
+                    items[index] = new
+                    value = .list(items)
+                })
+    }
+
+    private func removeItem(_ index: Int) {
+        var items = value.strings
+        guard index < items.count else { return }
+        items.remove(at: index)
+        value = .list(items)
+    }
+
+    private func choose(multiple: Bool, _ done: @escaping ([String]) -> Void) {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = multiple
+        panel.prompt = L("Choose")
+        panel.begin { response in
+            guard response == .OK else { return }
+            let paths = panel.urls.map(\.path)
+            Task { @MainActor in if !paths.isEmpty { done(paths) } }
+        }
     }
 }

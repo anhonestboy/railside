@@ -7,6 +7,11 @@
   "tags": ["disks", "backup"],
   "stale_after_hours": 2,
   "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 15},
+  "settings": [
+    {"key": "REQUIRED", "title": "Disks that must be connected", "type": "list", "help": "Names as they appear in Finder. Red when one is missing.", "placeholder": "Photos Archive", "default": []},
+    {"key": "WARN_BELOW", "title": "Orange below (% free)", "type": "number", "default": 15},
+    {"key": "ERROR_BELOW", "title": "Red below (% free)", "type": "number", "default": 5}
+  ],
   "actions": [
     {"id": "refresh", "title": "Check now", "symbol": "arrow.clockwise", "command": ["/bin/zsh", "{dir}/run.sh"]},
     {"id": "volumes", "title": "Show disks", "reveal": "/Volumes"},

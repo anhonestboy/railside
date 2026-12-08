@@ -45,7 +45,7 @@ struct PluginModule: NotchModule {
     }
 
     func content(_ context: ModuleContext) -> AnyView {
-        AnyView(PluginPanel(store: PluginStore.shared, pluginID: pluginID))
+        AnyView(PluginPanel(store: PluginStore.shared, pluginID: pluginID, state: context.state))
     }
 
     /// Ring for a slot made only of plugins: the worst plugin's ring, every plugin in the tooltip,
@@ -139,6 +139,7 @@ enum PluginText {
 private struct PluginPanel: View {
     let store: PluginStore
     let pluginID: String
+    let state: NotchState
     /// Action waiting for the user's permission (shown inline, the panel never opens a dialog).
     @State private var pending: PluginAction?
 
@@ -180,7 +181,7 @@ private struct PluginPanel: View {
                         .background(RoundedRectangle(cornerRadius: 15, style: .continuous).fill(Theme.card))
                     }
 
-                    if !plugin.actions.isEmpty {
+                    if !plugin.actions.isEmpty || hasSettings(plugin) {
                         SectionHeader(L("Actions"))
                         if let pending {
                             PermissionCard(action: pending, directory: plugin.directory.path,
@@ -199,6 +200,13 @@ private struct PluginPanel: View {
                                     } else {
                                         pending = action
                                     }
+                                }
+                            }
+                            if hasSettings(plugin) {
+                                ActionButton(action: PluginAction(id: "settings", title: L("Settings"), symbol: "slider.horizontal.3"),
+                                             busy: false) {
+                                    PluginCatalogStore.shared.editingSettings = plugin.id
+                                    state.openSettings(page: "plugins")
                                 }
                             }
                         }
@@ -235,6 +243,8 @@ private struct PluginPanel: View {
                            message: L("Its folder was removed from %@.", Format.abbreviatingHome(PluginStorage.root.path)))
         }
     }
+
+    private func hasSettings(_ plugin: Plugin) -> Bool { !(plugin.manifest?.settings ?? []).isEmpty }
 
     private func isBusy(_ action: PluginAction, _ plugin: Plugin) -> Bool {
         action.command != nil && store.isRunning(plugin)

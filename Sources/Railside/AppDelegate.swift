@@ -41,7 +41,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         //   RAILSIDE_DEMO=1     open → switch tab → close → reopen, to check animations
         let environment = ProcessInfo.processInfo.environment
         if let page = environment["RAILSIDE_SETTINGS"] {
-            settings.show(page: page)
+            // "plugins/<id>" opens a plugin's settings.
+            let parts = page.split(separator: "/", maxSplits: 1).map(String.init)
+            if parts.count == 2 { PluginCatalogStore.shared.editingSettings = parts[1] }
+            settings.show(page: parts.first ?? page)
         }
         if let module = environment["RAILSIDE_OPEN"] {
             state.open(module)

@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Plugin settings: a plugin declares its options in `manifest.json` (text, number, toggle, list,
+  folder, folders) and Railside shows a form — Settings → Plugins → **Settings**, or the button in
+  the plugin's panel. **Save and check now** runs it again. No more editing scripts to add a website.
+  Scripts read them with `eval "$(railside settings <id>)"`; settings never revoke a permission and
+  survive updates.
+- Settings → Side rail → **Reveal area**: how much of the screen edge brings the hidden rail back
+  (small, medium, large, whole edge), and **Show handle** to hide the bar left on the edge.
+
+### Changed
+- The examples' options moved from the top of `run.sh` to their settings form.
+
 ## [0.3.0] — 2026-12-08
 
 ### Added

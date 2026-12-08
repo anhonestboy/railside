@@ -24,6 +24,7 @@ func pad(_ text: String, _ width: Int) -> String {
 let usage = """
 Usage: railside [ls|ports|top [n]|health|sensors|kill <port>|plugins] [--json]
        railside plugins catalog | install <id> | remove <id>
+       railside settings <plugin> [--json]     a plugin's settings, for eval in its script
        railside status <plugin> --state ok|warning|error|running
                 [--summary TEXT] [--progress 0..1] [--item "Label=Value"]...
                 [--error TEXT [--fix TEXT]]... [--warning TEXT [--fix TEXT]]... [--info TEXT]...
@@ -40,6 +41,22 @@ func fail(_ message: String) -> Never {
 }
 
 // Plugin commands don't need a system sample: handle them first.
+if command == "settings" {
+    // eval "$(railside settings <id>)" in a plugin script: its settings as shell variables.
+    guard arguments.count >= 2, PluginStorage.isValidID(arguments[1]) else { fail("usage: railside settings <plugin> [--json]") }
+    let plugin = PluginStorage.load(directory: PluginStorage.root.appendingPathComponent(arguments[1]))
+    if arguments.contains("--json") {
+        var values: [String: PluginSettingValue] = [:]
+        for (setting, value) in PluginStorage.resolvedSettings(plugin) { values[setting.key] = value }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        print(String(decoding: try encoder.encode(values), as: UTF8.self))
+    } else {
+        let assignments = PluginStorage.shellAssignments(plugin)
+        if !assignments.isEmpty { print(assignments) }
+    }
+    exit(0)
+}
 if command == "status" {
     runStatus(Array(arguments.dropFirst()))
     exit(0)

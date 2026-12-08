@@ -107,6 +107,13 @@ public final class PluginStore {
         }
     }
 
+    /// Runs the plugin's check now (after its settings changed), if it has an allowed schedule.
+    public func refresh(_ plugin: Plugin) {
+        guard plugin.scheduledAction != nil, !needsSchedulePermission(plugin),
+              !launched.contains(where: { $0.hasPrefix(plugin.id + "/") }) else { return }
+        runSchedule(of: plugin)
+    }
+
     private func runSchedule(of plugin: Plugin) {
         guard let action = plugin.scheduledAction else { return }
         lastScheduledRun[plugin.id] = Date()
@@ -183,6 +190,7 @@ public final class PluginStore {
         process.currentDirectoryURL = plugin.directory
         var environment = ProcessInfo.processInfo.environment
         environment["PATH"] = "/opt/homebrew/bin:/usr/local/bin:" + (environment["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin")
+        environment.merge(PluginStorage.environment(plugin)) { _, setting in setting }
         environment["RAILSIDE_PLUGIN_ID"] = plugin.id
         environment["RAILSIDE_PLUGIN_DIR"] = plugin.directory.path
         process.environment = environment

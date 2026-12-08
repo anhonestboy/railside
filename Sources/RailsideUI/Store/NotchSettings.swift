@@ -20,6 +20,8 @@ public final class NotchSettings {
         static let autoHide = "autoHide"
         static let revealDelay = "revealDelay"
         static let hideDelay = "hideDelay"
+        static let revealZone = "revealZone"
+        static let showsHandle = "showsHandle"
         static let showOtherPorts = "showOtherPorts"
         static let holidayLights = "holidayLights"
     }
@@ -27,6 +29,17 @@ public final class NotchSettings {
     /// Choices offered in the menu, in seconds.
     public static let revealDelayOptions: [Double] = [0, 0.15, 0.3, 0.6, 1]
     public static let hideDelayOptions: [Double] = [0.5, 1, 2, 4, 8]
+    /// Height of the strip of screen edge that brings the hidden rail back, in points; 0 = the whole edge.
+    public static let revealZoneOptions: [Double] = [176, 360, 600, 0]
+
+    public static func label(revealZone: Double) -> String {
+        switch revealZone {
+        case 0: L("Whole edge")
+        case ..<200: L("Small")
+        case ..<450: L("Medium")
+        default: L("Large")
+        }
+    }
 
     /// UI language. English by default; Italian or the system language on request.
     public var language: Localization.Language {
@@ -71,6 +84,18 @@ public final class NotchSettings {
         didSet { UserDefaults.standard.set(hideDelay, forKey: Key.hideDelay) }
     }
 
+    /// Where the cursor brings the hidden rail back: a strip of the screen edge this tall, centered
+    /// on the rail (0 = the whole edge).
+    public var revealZone: Double {
+        didSet { UserDefaults.standard.set(revealZone, forKey: Key.revealZone) }
+    }
+
+    /// The thin handle left on the edge while the rail is hidden. Off: nothing on screen, the
+    /// reveal area still works.
+    public var showsHandle: Bool {
+        didSet { UserDefaults.standard.set(showsHandle, forKey: Key.showsHandle) }
+    }
+
     private init() {
         let defaults = UserDefaults.standard
         language = Localization.language
@@ -79,6 +104,8 @@ public final class NotchSettings {
         autoHide = defaults.bool(forKey: Key.autoHide)
         revealDelay = defaults.object(forKey: Key.revealDelay) as? Double ?? 0.15
         hideDelay = defaults.object(forKey: Key.hideDelay) as? Double ?? 1
+        revealZone = defaults.object(forKey: Key.revealZone) as? Double ?? 176
+        showsHandle = defaults.object(forKey: Key.showsHandle) == nil ? true : defaults.bool(forKey: Key.showsHandle)
         // bool(forKey:) also parses "YES"/"NO" strings from launch arguments (-showOtherPorts NO).
         showOtherPorts = defaults.object(forKey: Key.showOtherPorts) == nil ? true : defaults.bool(forKey: Key.showOtherPorts)
         holidayLights = defaults.object(forKey: Key.holidayLights) == nil ? true : defaults.bool(forKey: Key.holidayLights)

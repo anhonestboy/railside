@@ -99,11 +99,51 @@ Without the CLI, `jq -n … > status.json.tmp && mv status.json.tmp status.json`
 | `name` | Section title. Defaults to the folder name. |
 | `symbol` | [SF Symbol](https://developer.apple.com/sf-symbols/) for the ring and the panel. |
 | `stale_after_hours` | No finished run for this long → orange, "No run for 9 d". A `running` status older than this → "the script may have stopped". This is how a scheduler that silently stopped becomes visible. |
+| `settings` | Options the user edits in Settings → Plugins (see below), saved in `settings.json` next to the script. |
 | `schedule` | A `command` Railside runs by itself every `every_minutes` (at least 1), once you allow it in the panel. It runs at launch if the last status is older than the interval, never twice at the same time, and waits while the plugin is `running`. |
 | `actions` | Buttons in the panel, each with exactly one of `command`, `open`, `reveal`. `~/`, `{uid}` and `{dir}` (the plugin's folder) are expanded. `"confirm": true` asks for a second click every time. A button with the same command as the schedule shares its permission. |
 | `id` | Optional; if present it must match the folder name. |
 
 Actions are read **only from the manifest**: `status.json` can never add or change them.
+
+## Settings
+
+Users shouldn't have to edit a script to add a website or pick a folder. Declare the options in the
+manifest and Railside shows a form (Settings → Plugins → *plugin* → **Settings**, or the
+**Settings** button in the plugin's panel). **Save and check now** writes `settings.json` and runs
+the schedule again, so the result shows up right away.
+
+```json
+"settings": [
+  { "key": "URLS", "title": "Websites", "type": "list", "placeholder": "https://example.com" },
+  { "key": "SLOW_SECONDS", "title": "Slow above (seconds)", "type": "number", "default": 3 },
+  { "key": "CATALOGS", "title": "Catalog folders", "type": "folders", "default": ["~/Pictures"] },
+  { "key": "NOTIFY", "title": "Also warn on slow sites", "type": "toggle", "default": true }
+]
+```
+
+| `type` | Control | In the script |
+|---|---|---|
+| `text` | text field | `$KEY` |
+| `number` | number field | `$KEY` (`3`, `2.5`) |
+| `toggle` | switch | `$KEY` is `1` or `0` |
+| `list` | rows with **Add** / − | `$KEY` is an array |
+| `folder` | **Choose…** (`~` expands) | `$KEY` |
+| `folders` | **Add folder…** | `$KEY` is an array |
+
+`key` is an uppercase shell name (`URLS`, `MAX_DAYS`); names like `PATH` or `HOME` are ignored.
+`title` is required; `help`, `placeholder` and `default` are optional. The script reads its settings
+with one line, which works however it's started (Railside, a terminal, cron):
+
+```zsh
+eval "$(railside settings my-plugin)"     # URLS=(…) SLOW_SECONDS=3 …
+for url in $URLS; do …; done
+```
+
+`railside settings my-plugin --json` prints them as JSON, and commands started by Railside also get
+each setting as an environment variable (lists joined by newlines), for scripts in other languages.
+Settings are data, not code: changing them never revokes a command's permission, and updates from
+the catalog keep them.
 
 ## How Railside shows it
 

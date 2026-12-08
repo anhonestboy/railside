@@ -2,11 +2,6 @@
 # Lightroom Classic: when your catalog was last backed up, and how much space previews take.
 # A catalog holds every edit, rating and collection: losing it costs far more than a disk.
 
-# ---- Settings ------------------------------------------------------------------------------
-CATALOG_DIR="$HOME/Pictures/Lightroom"   # the folder with your .lrcat file
-BACKUP_DIR=""                            # empty = "$CATALOG_DIR/Backups" (Lightroom's default)
-MAX_DAYS=8                               # older backup → orange
-
 # ---- Railside plumbing (same in every example) -------------------------------------------
 ID=${0:A:h:t}                                    # plugin id = this folder's name
 railside_cli() {                                 # the CLI of the running app, so versions match
@@ -17,6 +12,7 @@ railside_cli() {                                 # the CLI of the running app, s
 }
 RS=$(railside_cli)
 report() { "$RS" status "$ID" --quiet "$@" }
+eval "$("$RS" settings "$ID" 2>/dev/null)"         # settings: Railside → Settings → Plugins
 # -----------------------------------------------------------------------------------------
 
 size() { du -sk "$1" 2>/dev/null | awk '{ k = $1; split("KB MB GB TB", u); i = 1
@@ -25,7 +21,7 @@ size() { du -sk "$1" 2>/dev/null | awk '{ k = $1; split("KB MB GB TB", u); i = 1
 catalogs=("$CATALOG_DIR"/*.lrcat(N))
 if (( ! ${#catalogs} )); then
   report --state warning --summary "No catalog found" \
-    --warning "No .lrcat file in $CATALOG_DIR" --fix "Set CATALOG_DIR at the top of ${0:A}"
+    --warning "No .lrcat file in $CATALOG_DIR" --fix "Change “Catalog folder” in Railside → Settings → Plugins → Lightroom backups → Settings"
   exit 0
 fi
 catalog=${catalogs[1]}

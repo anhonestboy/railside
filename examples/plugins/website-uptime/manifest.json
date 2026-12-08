@@ -7,8 +7,12 @@
   "tags": ["web", "developer"],
   "stale_after_hours": 1,
   "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 5},
+  "settings": [
+    {"key": "URLS", "title": "Websites", "type": "list", "placeholder": "https://myportfolio.com", "default": []},
+    {"key": "SLOW_SECONDS", "title": "Slow above (seconds)", "type": "number", "default": 3},
+    {"key": "CERT_WARN_DAYS", "title": "Warn before the HTTPS certificate expires (days)", "type": "number", "default": 14}
+  ],
   "actions": [
-    {"id": "refresh", "title": "Check now", "symbol": "arrow.clockwise", "command": ["/bin/zsh", "{dir}/run.sh"]},
-    {"id": "edit", "title": "Edit sites", "symbol": "pencil", "reveal": "{dir}/run.sh"}
+    {"id": "refresh", "title": "Check now", "symbol": "arrow.clockwise", "command": ["/bin/zsh", "{dir}/run.sh"]}
   ]
 }

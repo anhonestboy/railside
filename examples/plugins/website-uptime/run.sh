@@ -2,11 +2,6 @@
 # Website uptime: is each site answering, how fast, and how many days its HTTPS certificate
 # has left. Your portfolio, your shop, your client's site.
 
-# ---- Settings ------------------------------------------------------------------------------
-URLS=("https://example.com")   # e.g. URLS=("https://myportfolio.com" "https://shop.example.com")
-SLOW_SECONDS=3                 # slower than this → orange
-CERT_WARN_DAYS=14              # certificate expiring sooner → orange
-
 # ---- Railside plumbing (same in every example) -------------------------------------------
 ID=${0:A:h:t}                                    # plugin id = this folder's name
 railside_cli() {                                 # the CLI of the running app, so versions match
@@ -17,6 +12,7 @@ railside_cli() {                                 # the CLI of the running app, s
 }
 RS=$(railside_cli)
 report() { "$RS" status "$ID" --quiet "$@" }
+eval "$("$RS" settings "$ID" 2>/dev/null)"         # settings: Railside → Settings → Plugins
 # -----------------------------------------------------------------------------------------
 
 cert_days() { # days until the HTTPS certificate of host $1 expires
@@ -26,6 +22,12 @@ cert_days() { # days until the HTTPS certificate of host $1 expires
   local epoch=$(date -j -f "%b %e %T %Y %Z" "$end" +%s 2>/dev/null)
   [[ -n $epoch ]] && print $(( (epoch - $(date +%s)) / 86400 ))
 }
+
+if (( ! ${#URLS} )); then
+  report --state warning --summary "No websites yet" \
+    --warning "No websites to check" --fix "Add them in Railside → Settings → Plugins → Websites → Settings"
+  exit 0
+fi
 
 state=ok down=0 args=()
 for url in $URLS; do

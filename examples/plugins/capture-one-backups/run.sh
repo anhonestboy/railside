@@ -2,12 +2,6 @@
 # Capture One: is every catalog backed up? Counts both Capture One's own catalog backups and a
 # copy of the catalog made by another tool (Carbon Copy Cloner, ChronoSync, rsync…).
 
-# ---- Settings ------------------------------------------------------------------------------
-CATALOG_DIRS=("$HOME/Pictures")   # where your .cocatalog files live, e.g. ("/Volumes/Catalogues")
-MIRRORS=()                        # folders where a tool copies your catalogs, e.g. ("/Volumes/Backup/Catalogues")
-MAX_DAYS=8                        # a Capture One backup older than this → orange
-BACKUP_DIR="$HOME/Library/Application Support/Capture One/Backups"   # Capture One's default
-
 # ---- Railside plumbing (same in every example) -------------------------------------------
 ID=${0:A:h:t}                                    # plugin id = this folder's name
 railside_cli() {                                 # the CLI of the running app, so versions match
@@ -18,6 +12,7 @@ railside_cli() {                                 # the CLI of the running app, s
 }
 RS=$(railside_cli)
 report() { "$RS" status "$ID" --quiet "$@" }
+eval "$("$RS" settings "$ID" 2>/dev/null)"         # settings: Railside → Settings → Plugins
 # -----------------------------------------------------------------------------------------
 
 now=$(date +%s)
@@ -36,7 +31,7 @@ if (( ${#missing} )); then
 fi
 if (( ! ${#catalogs} )); then
   report --state warning --summary "No catalogs found" \
-    --warning "No .cocatalog in ${(j:, :)CATALOG_DIRS}" --fix "Set CATALOG_DIRS at the top of ${0:A}"
+    --warning "No .cocatalog in ${(j:, :)CATALOG_DIRS}" --fix "Change “Catalog folders” in Railside → Settings → Plugins → Capture One backups → Settings"
   exit 0
 fi
 

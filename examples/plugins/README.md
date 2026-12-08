@@ -26,8 +26,8 @@ first (**View code**). A new ring appears at the bottom of the rail (more plugin
 open it and press **Allow and run**, and from then on Railside runs the check on its schedule. If
 the check reads an external disk, macOS asks once whether Railside may access it.
 
-Settings (which disks, which sites, which repositories) are at the top of the installed `run.sh`
-(Settings → Plugins → the folder icon). When a new version is out, the catalog shows **Update**; if
+Settings — which disks, which sites, which repositories — are a form: Settings → Plugins →
+**Settings** next to the plugin, or the **Settings** button in its panel. When a new version is out, the catalog shows **Update**; if
 you edited `run.sh`, your version is kept next to it as `run.sh.previous`. **Remove** moves the
 plugin to the Trash.
 
@@ -69,7 +69,7 @@ If `railside` isn't in your `PATH` (DMG install), use
 `/Applications/Railside.app/Contents/Helpers/railside`, or copy the "Railside plumbing" block from
 any example: it finds the CLI of the running app.
 
-**2. A name, an icon, buttons** (optional), in `manifest.json` next to it:
+**2. A name, an icon, settings, buttons** (all optional), in `manifest.json` next to it:
 
 ```json
 {
@@ -79,10 +79,15 @@ any example: it finds the CLI of the running app.
   "actions": [
     { "id": "open", "title": "Open DSM", "open": "http://nas.local:5000" },
     { "id": "check", "title": "Check now", "command": ["/bin/zsh", "{dir}/run.sh"] }
+  ],
+  "settings": [
+    { "key": "HOST", "title": "NAS address", "type": "text", "default": "nas.local" }
   ]
 }
 ```
 
+`settings` become a form in Settings → Plugins; the script reads them with
+`eval "$(railside settings nas)"` and uses `$HOST` instead of `nas.local`.
 `stale_after_hours` turns the ring orange if the check itself stops running. The first time you
 press a button that runs a command, Railside shows the exact command and asks for permission.
 
@@ -149,10 +154,11 @@ Plugins are only JSON: they can't break Railside, and they're easy to share.
 The catalog in Settings → Plugins is this folder. To share a plugin with every Railside user:
 
 1. Fork the repository and add a folder `examples/plugins/<id>/` (lowercase, digits, `-`):
-   - `run.sh` — settings in a `# ---- Settings` block at the top, then the check, ending with
-     `railside status`. Copy the "Railside plumbing" block from any example: it finds the CLI.
+   - `run.sh` — the check, ending with `railside status`. Copy the "Railside plumbing" block from
+     any example: it finds the CLI and loads the settings.
    - `manifest.json` — `name`, a one-sentence `description`, `author` (your GitHub name), `tags`,
-     `symbol`, `stale_after_hours`, a `schedule`, and the buttons.
+     `symbol`, `stale_after_hours`, a `schedule`, `settings` for anything a user may change
+     (never ask them to edit the script), and the buttons.
    - `screenshot.png` (optional) — the panel with example data, about 720 px wide.
 2. Run `python3 scripts/plugin-index.py`: it validates the folder and updates `index.json` with the
    SHA-256 of every file.

@@ -69,7 +69,7 @@ public struct NotchRootView: View {
                 .overlay(Capsule().strokeBorder(Color.white.opacity(0.28), lineWidth: 0.5))
                 .frame(width: 4, height: Metrics.handleHeight - 24)
                 .padding(edge == .right ? .trailing : .leading, 1)
-                .opacity(state.isRailHidden ? 1 : 0)
+                .opacity(state.isRailHidden && state.settings.showsHandle ? 1 : 0)
                 .animation(Motion.hover, value: state.isRailHidden)
         }
         // minWidth/minHeight 0: take exactly the window size and let content overflow toward the edge.

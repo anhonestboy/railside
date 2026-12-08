@@ -245,8 +245,24 @@ private struct RailPage: View {
             }
             .disabled(!settings.autoHide)
             .opacity(settings.autoHide ? 1 : 0.45)
-            SettingsRow(title: L("Hide delay"), detail: L("How long the cursor is away before the rail hides."), showsDivider: false) {
+            SettingsRow(title: L("Hide delay"), detail: L("How long the cursor is away before the rail hides.")) {
                 delayPicker($settings.hideDelay, options: NotchSettings.hideDelayOptions)
+            }
+            .disabled(!settings.autoHide)
+            .opacity(settings.autoHide ? 1 : 0.45)
+            SettingsRow(title: L("Reveal area"), detail: L("How much of the screen edge brings the rail back, centered on it.")) {
+                Picker("", selection: $settings.revealZone) {
+                    ForEach(NotchSettings.revealZoneOptions, id: \.self) { Text(NotchSettings.label(revealZone: $0)).tag($0) }
+                }
+                .labelsHidden()
+                .fixedSize()
+            }
+            .disabled(!settings.autoHide)
+            .opacity(settings.autoHide ? 1 : 0.45)
+            SettingsRow(title: L("Show handle"), detail: L("A thin bar on the edge while the rail is hidden. Without it the edge stays clean; the reveal area still works."),
+                        showsDivider: false) {
+                Toggle("", isOn: $settings.showsHandle).toggleStyle(.switch).tint(Theme.purple).labelsHidden()
+                    .onChange(of: settings.showsHandle) { state.settingsChanged() }
             }
             .disabled(!settings.autoHide)
             .opacity(settings.autoHide ? 1 : 0.45)

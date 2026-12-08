@@ -69,5 +69,5 @@ fi
 every=$(awk -F'"every_minutes": *' 'NF > 1 { split($2, a, /[},]/); print a[1]; exit }' "$dest/manifest.json")
 print "→ In Railside, open the new ring and allow it to run${every:+ every $every min}."
 if grep -q '^# ---- Settings' "$dest/run.sh"; then
-  print "→ Settings are at the top of ${dest/#$HOME/~}/run.sh"
+  print "→ Settings: Railside → Settings → Plugins"
 fi

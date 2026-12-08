@@ -20,6 +20,8 @@ public final class PluginCatalogStore {
     public private(set) var messages: [String: Message] = [:]
     public private(set) var screenshots: [String: NSImage] = [:]
     public private(set) var code: [String: String] = [:]
+    /// The installed plugin whose settings are open in Settings → Plugins (the panel's gear sets it).
+    public var editingSettings: String?
 
     public struct Message: Equatable {
         public var text: String

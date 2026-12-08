@@ -356,3 +356,21 @@
 "Write your own" = "Scrivine uno tuo";
 "Your edits are kept as .previous" = "Le tue modifiche restano in .previous";
 "by %@" = "di %@";
+
+/* Plugin settings, reveal area */
+"A thin bar on the edge while the rail is hidden. Without it the edge stays clean; the reveal area still works." = "Una barra sottile sul bordo mentre la barra laterale è nascosta. Senza, il bordo resta pulito; la zona di apertura funziona lo stesso.";
+"Add folder…" = "Aggiungi cartella…";
+"Choose" = "Scegli";
+"Close" = "Chiudi";
+"How much of the screen edge brings the rail back, centered on it." = "Quanta parte del bordo dello schermo fa riapparire la barra, centrata su di essa.";
+"Large" = "Grande";
+"Medium" = "Media";
+"None" = "Nessuna";
+"Reveal area" = "Zona di apertura";
+"Save and check now" = "Salva e controlla ora";
+"Saved. Open its ring on the rail and allow it to run to see the result." = "Salvato. Apri il suo anello sulla barra e consentigli di girare per vedere il risultato.";
+"Settings" = "Impostazioni";
+"Show handle" = "Mostra la linguetta";
+"Small" = "Piccola";
+"Whole edge" = "Tutto il bordo";
+"Show on the rail" = "Mostra sulla barra";

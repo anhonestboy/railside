@@ -7,9 +7,12 @@
   "tags": ["developer"],
   "stale_after_hours": 2,
   "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 10},
+  "settings": [
+    {"key": "REPOS", "title": "Repositories", "type": "list", "placeholder": "owner/repo", "default": []},
+    {"key": "BRANCH", "title": "Branch", "type": "text", "help": "Only runs on this branch. Empty = any branch.", "placeholder": "main", "default": ""}
+  ],
   "actions": [
     {"id": "refresh", "title": "Check now", "symbol": "arrow.clockwise", "command": ["/bin/zsh", "{dir}/run.sh"]},
-    {"id": "actions", "title": "Open GitHub", "open": "https://github.com/"},
-    {"id": "edit", "title": "Edit repositories", "symbol": "pencil", "reveal": "{dir}/run.sh"}
+    {"id": "actions", "title": "Open GitHub", "open": "https://github.com/"}
   ]
 }

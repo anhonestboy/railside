@@ -7,9 +7,13 @@
   "tags": ["photography", "backup"],
   "stale_after_hours": 30,
   "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 360},
+  "settings": [
+    {"key": "CATALOG_DIR", "title": "Catalog folder", "type": "folder", "help": "The folder with your .lrcat file.", "default": "~/Pictures/Lightroom"},
+    {"key": "BACKUP_DIR", "title": "Backup folder", "type": "folder", "help": "Empty = the Backups folder next to the catalog (Lightroom's default).", "default": ""},
+    {"key": "MAX_DAYS", "title": "Orange after (days)", "type": "number", "default": 8}
+  ],
   "actions": [
     {"id": "refresh", "title": "Check now", "symbol": "arrow.clockwise", "command": ["/bin/zsh", "{dir}/run.sh"]},
-    {"id": "catalog", "title": "Show catalog", "reveal": "~/Pictures/Lightroom"},
-    {"id": "edit", "title": "Edit settings", "symbol": "pencil", "reveal": "{dir}/run.sh"}
+    {"id": "catalog", "title": "Show catalog", "reveal": "~/Pictures/Lightroom"}
   ]
 }
