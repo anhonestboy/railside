@@ -63,6 +63,7 @@ public struct ThermalSummary: Sendable, Hashable, Codable {
 public enum ThermalLevel: Int, Sendable, Codable {
     case nominal, fair, serious, critical
 
+#if !os(Linux)
     static var current: ThermalLevel {
         switch ProcessInfo.processInfo.thermalState {
         case .nominal: .nominal
@@ -72,6 +73,10 @@ public enum ThermalLevel: Int, Sendable, Codable {
         @unknown default: .nominal
         }
     }
+#else
+    // Linux has no system-wide thermal state: Health relies on the temperature sensors instead.
+    static var current: ThermalLevel { .nominal }
+#endif
 
     public var label: String {
         switch self {
@@ -84,6 +89,7 @@ public enum ThermalLevel: Int, Sendable, Codable {
 }
 
 enum ThermalSensorReader {
+#if !os(Linux)
     static func read() -> [TemperatureReading] {
         var buffer = [SNTemperatureReading](repeating: SNTemperatureReading(), count: 160)
         let count = Int(sn_read_hid_temperatures(&buffer, Int32(buffer.count)))
@@ -102,6 +108,10 @@ enum ThermalSensorReader {
         }
         .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
+#else
+    // Linux: hwmon sensors (thermal zones as a fallback).
+    static func read() -> [TemperatureReading] { ProcFS.temperatures() }
+#endif
 
     static func summarize(_ readings: [TemperatureReading]) -> ThermalSummary {
         func values(_ categories: Set<SensorCategory>) -> [Double] {

@@ -1,3 +1,4 @@
+#ifdef __APPLE__ // swift-linux-port: Apple-only C code, empty on Linux
 #include "CRailsidePrivate.h"
 
 #include <CoreFoundation/CoreFoundation.h>
@@ -77,3 +78,4 @@ int sn_read_hid_temperatures(SNTemperatureReading *out, int maxCount) {
     CFRelease(services);
     return written;
 }
+#endif /* __APPLE__ */

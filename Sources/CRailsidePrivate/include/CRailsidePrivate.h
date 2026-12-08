@@ -1,3 +1,4 @@
+#ifdef __APPLE__ // swift-linux-port: Apple-only C code, empty on Linux
 #ifndef CRAILSIDE_PRIVATE_H
 #define CRAILSIDE_PRIVATE_H
 
@@ -18,3 +19,4 @@ int sn_read_hid_temperatures(SNTemperatureReading *out, int maxCount);
 int sn_smc_read(const char *key, double *value);
 
 #endif
+#endif /* __APPLE__ */

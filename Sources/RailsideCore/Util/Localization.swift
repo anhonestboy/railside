@@ -29,7 +29,15 @@ public enum Localization {
     nonisolated(unsafe) private static var cached: (language: Language, bundle: Bundle?)?
 
     public static var language: Language {
-        get { Language(rawValue: UserDefaults.standard.string(forKey: defaultsKey) ?? "") ?? .english }
+        get {
+            #if os(Linux)
+            // The Linux panel passes its own language setting to the CLI it launches.
+            if let env = ProcessInfo.processInfo.environment["RAILSIDE_LANGUAGE"], let language = Language(rawValue: env) {
+                return language
+            }
+            #endif
+            return Language(rawValue: UserDefaults.standard.string(forKey: defaultsKey) ?? "") ?? .english
+        }
         set {
             UserDefaults.standard.set(newValue.rawValue, forKey: defaultsKey)
             lock.withLock { cached = nil }
@@ -45,15 +53,39 @@ public enum Localization {
             case .english: nil
             case .italian: "it"
             case .system:
-                Bundle.preferredLocalizations(from: ["en", "it"], forPreferences: Locale.preferredLanguages)
-                    .first.flatMap { $0 == "en" ? nil : $0 }
+                systemLanguageCode()
             }
             let bundle = code
-                .flatMap { Bundle.main.path(forResource: $0, ofType: "lproj") }
+                .flatMap { lprojPath($0) }
                 .flatMap(Bundle.init(path:))
             cached = (current, bundle)
             return bundle
         }
+    }
+}
+
+extension Localization {
+    static func systemLanguageCode() -> String? {
+        #if os(Linux)
+        // Foundation on Linux doesn't read LANG into preferredLanguages.
+        let env = ProcessInfo.processInfo.environment
+        let value = [env["LC_ALL"], env["LC_MESSAGES"], env["LANG"]].compactMap { $0 }.first { !$0.isEmpty } ?? ""
+        return value.hasPrefix("it") ? "it" : nil
+        #else
+        return Bundle.preferredLocalizations(from: ["en", "it"], forPreferences: Locale.preferredLanguages)
+            .first.flatMap { $0 == "en" ? nil : $0 }
+        #endif
+    }
+
+    static func lprojPath(_ code: String) -> String? {
+        #if os(Linux)
+        // RAILSIDE_LOCALIZATIONS points at a folder holding `<code>.lproj` (the repo's Resources).
+        if let dir = ProcessInfo.processInfo.environment["RAILSIDE_LOCALIZATIONS"] {
+            let path = (dir as NSString).appendingPathComponent("\(code).lproj")
+            if FileManager.default.fileExists(atPath: path) { return path }
+        }
+        #endif
+        return Bundle.main.path(forResource: code, ofType: "lproj")
     }
 }
 

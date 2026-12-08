@@ -1,4 +1,10 @@
+#if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#elseif canImport(Musl)
+import Musl
+#endif
 import Foundation
 import RailsideCore
 
@@ -11,6 +17,9 @@ import RailsideCore
 //   railside kill <port> terminate the dev server listening on <port>
 //   railside plugins     status plugins and their state
 //   railside status <plugin> --state ok|warning|error|running [...]   write a plugin's status.json
+//   railside watch       one JSON snapshot per line (NDJSON) for panels: Quickshell, Waybar, eww
+//   railside tools <op>  quick tools (calc, lorem, transform, uuid, timestamp) as JSON
+//   railside plugins --json / due / catalog --json   plugin state for panels
 //   --json                machine readable output (ls only)
 
 let arguments = Array(CommandLine.arguments.dropFirst())
@@ -23,13 +32,20 @@ func pad(_ text: String, _ width: Int) -> String {
 
 let usage = """
 Usage: railside [ls|ports|top [n]|health|sensors|kill <port>|plugins] [--json]
-       railside plugins catalog | install <id> | remove <id>
+       railside watch [--interval 2] [--top 8] [--once]   one JSON snapshot per line, for panels
+       railside plugins catalog | install <id> | remove <id>    (--json: machine readable)
+       railside plugins --json | due [--last-runs FILE] [--permissions FILE]   evaluated plugins, for panels
+       railside tools calc|lorem|transform|uuid|timestamp [...]   quick tools as JSON (railside tools --help)
        railside settings <plugin> [--json]     a plugin's settings, for eval in its script
        railside status <plugin> --state ok|warning|error|running
                 [--summary TEXT] [--progress 0..1] [--item "Label=Value"]...
                 [--error TEXT [--fix TEXT]]... [--warning TEXT [--fix TEXT]]... [--info TEXT]...
                 [--started now|ISO-8601] [--finished now|ISO-8601] [--quiet]
 """
+if command == "tools", arguments.contains("--help") || arguments.contains("-h") {
+    print(toolsUsage)
+    exit(0)
+}
 if command == "help" || arguments.contains("--help") || arguments.contains("-h") {
     print(usage)
     exit(0)
@@ -38,6 +54,13 @@ if command == "help" || arguments.contains("--help") || arguments.contains("-h")
 func fail(_ message: String) -> Never {
     FileHandle.standardError.write(Data("railside: \(message)\n".utf8))
     exit(2)
+}
+
+/// The arguments after the command word.
+let commandArguments: [String] = arguments.firstIndex(of: command).map { Array(arguments[($0 + 1)...]) } ?? []
+
+if command == "tools" {
+    runTools(commandArguments)
 }
 
 // Plugin commands don't need a system sample: handle them first.
@@ -57,13 +80,17 @@ if command == "settings" {
     }
     exit(0)
 }
+if command == "watch" {
+    await runWatch(Array(arguments.dropFirst()))
+}
 if command == "status" {
     runStatus(Array(arguments.dropFirst()))
     exit(0)
 }
-if command == "plugins", arguments.count >= 2, ["install", "remove", "catalog"].contains(arguments[1]) {
-    let sub = arguments[1]
-    let target = arguments.count > 2 ? arguments[2] : nil
+if command == "plugins", let sub = commandArguments.first(where: { !$0.hasPrefix("-") }),
+   ["install", "remove", "catalog"].contains(sub) {
+    let target = commandArguments.drop { $0 != sub }.dropFirst().first { !$0.hasPrefix("-") }
+    if wantsJSON { await runPluginsCatalogJSON(sub, target: target) }
     switch sub {
     case "catalog":
         do {
@@ -103,6 +130,12 @@ if command == "plugins", arguments.count >= 2, ["install", "remove", "catalog"].
         }
     }
     exit(0)
+}
+if command == "plugins", commandArguments.first(where: { !$0.hasPrefix("-") }) == "due" {
+    runPluginsReport(commandArguments.filter { $0 != "due" }, dueOnly: true)
+}
+if command == "plugins", wantsJSON {
+    runPluginsReport(commandArguments, dueOnly: false)
 }
 if command == "plugins" {
     let plugins = PluginStorage.loadAll()
@@ -259,7 +292,12 @@ case "top":
 case "health":
     let m = snapshot.memory
     print("Health: \(snapshot.health.score)/100 (\(snapshot.health.grade.label)) — \(snapshot.health.headline)")
-    print("Mac: \(snapshot.machine.chip) · \(Format.bytes(snapshot.machine.totalMemory)) · \(snapshot.processCount) processes")
+    #if os(Linux)
+    let machineLabel = "Machine"
+    #else
+    let machineLabel = "Mac"
+    #endif
+    print("\(machineLabel): \(snapshot.machine.chip) · \(Format.bytes(snapshot.machine.totalMemory)) · \(snapshot.processCount) processes")
     print("CPU: \(Format.percent(snapshot.cpu.total))   CPU temp: \(snapshot.thermal.cpu.map(Format.temperature) ?? "n/a")   Thermal state: \(snapshot.thermalLevel.label)")
     print("Memory: \(Format.bytes(m.used)) / \(Format.bytes(m.total))  (app \(Format.bytes(m.app)), wired \(Format.bytes(m.wired)), compressed \(Format.bytes(m.compressed)), cached \(Format.bytes(m.cached)))")
     print("Swap: \(Format.bytes(snapshot.swap.used)) / \(Format.bytes(snapshot.swap.total))   Pressure: \(snapshot.pressure.label)")

@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(IOKit)
 import IOKit
+#endif
 
 public struct BatteryStats: Sendable, Hashable, Codable {
     public let chargePercent: Int
@@ -36,6 +38,7 @@ public struct MachineInfo: Sendable, Hashable, Codable {
 }
 
 enum BatteryReader {
+#if !os(Linux)
     static func read() -> BatteryStats? {
         let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
         guard service != 0 else { return nil }
@@ -62,9 +65,14 @@ enum BatteryReader {
             temperature: int("Temperature").map { Double($0) / 100 }
         )
     }
+#else
+    // Linux: /sys/class/power_supply.
+    static func read() -> BatteryStats? { ProcFS.battery() }
+#endif
 }
 
 enum DiskReader {
+#if !os(Linux)
     static func read() -> DiskStats? {
         let url = URL(fileURLWithPath: "/")
         guard let values = try? url.resourceValues(forKeys: [.volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]),
@@ -72,4 +80,8 @@ enum DiskReader {
               let available = values.volumeAvailableCapacityForImportantUsage else { return nil }
         return DiskStats(total: UInt64(total), available: UInt64(max(0, available)))
     }
+#else
+    // Linux: statvfs of the root file system.
+    static func read() -> DiskStats? { ProcFS.disk() }
+#endif
 }

@@ -1,4 +1,10 @@
+#if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#elseif canImport(Musl)
+import Musl
+#endif
 import Foundation
 
 public struct ProcessRecord: Sendable, Hashable, Identifiable, Codable {
@@ -45,12 +51,17 @@ struct ProcessSampler {
     private let denom: UInt64
     private let currentUID = getuid()
 
+#if !os(Linux)
     init() {
         var timebase = mach_timebase_info_data_t()
         mach_timebase_info(&timebase)
         numer = UInt64(max(timebase.numer, 1))
         denom = UInt64(max(timebase.denom, 1))
     }
+#else
+    // Linux: CPU time comes in clock ticks (usually 100 per second).
+    init() { self.numer = 1_000_000_000; self.denom = ProcFS.clockTicks }
+#endif
 
     mutating func sample() -> [ProcessRecord] {
         let now = DispatchTime.now().uptimeNanoseconds
