@@ -42,7 +42,7 @@ the notch grows into a panel, like the Dynamic Island. Hover a ring for details.
 | **Clipboard** | Searchable history of copied text and files, with pinning. Memory only, never written to disk; items from password managers are ignored. |
 | **Notes** | Quick notes, saved locally. |
 | **Tools** | Raycast-style: calculator (`15% × 80`, `sqrt(2)`, `2^10`), lorem ipsum, case/Base64/URL/JSON/hash transforms, UUIDs, Unix ↔ ISO timestamps. |
-| **Plugins** | Your own scripts as sections: a backup, a sync or a monitor writes a `status.json` and gets a ring, a panel with issues and how to fix them, buttons like "Run now", and a notification when it fails or stops running. No code is loaded. [Ready-made examples](examples/plugins): Time Machine, disk space, Capture One and Lightroom backups, website uptime, GitHub Actions, Homebrew. |
+| **Plugins** | Your own scripts as sections: a backup, a sync or a monitor writes a `status.json` and gets a ring, a panel with issues and how to fix them, buttons like "Run now", and a notification when it fails or stops running. No code is loaded. Install them in one click from Settings → Plugins: Time Machine, disk space, Capture One and Lightroom backups, website uptime, GitHub Actions, Homebrew — or [write your own](examples/plugins). |
 
 <p align="center">
   <img src="docs/screenshots/rail.png" width="300" alt="Rail with a tooltip">
@@ -69,6 +69,7 @@ admin-dashboard  Vite dev     :5173   410 MB   0%    36542  npm run dev
 $ railside kill 3000     # stops the whole process tree
 $ railside ports | top | health | sensors | plugins | ls --json
 $ railside status backup --state ok --summary "312 new photos"   # feed a status plugin
+$ railside plugins catalog | install disk-space | remove disk-space
 ```
 
 ## Install
@@ -96,8 +97,8 @@ itself (Sparkle, signed with EdDSA); the Homebrew build runs `brew upgrade` for 
 ## Privacy
 
 Railside has no telemetry and collects nothing. It goes online only to check for updates on
-GitHub (once a day, can be turned off in Settings → Updates). Everything it shows is read
-locally from your Mac. Clipboard history lives in memory only and skips anything password
+GitHub (once a day, can be turned off in Settings → Updates) and to load the plugin catalog while
+Settings → Plugins is open. Everything it shows is read locally from your Mac. Clipboard history lives in memory only and skips anything password
 managers mark as concealed. Notes are stored in `~/Library/Application Support/Railside/`.
 
 ## How it works

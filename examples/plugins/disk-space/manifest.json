@@ -2,6 +2,9 @@
   "version": 1,
   "name": "Disk space",
   "symbol": "externaldrive",
+  "description": "Free space on every disk, and an alarm when a disk you rely on isn't connected.",
+  "author": "Railside",
+  "tags": ["disks", "backup"],
   "stale_after_hours": 2,
   "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 15},
   "actions": [

@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "plugins": [
+    {
+      "id": "capture-one-backups",
+      "name": "Capture One backups",
+      "description": "Every Capture One catalog: Capture One's own backups and your clone or sync copy.",
+      "author": "Railside",
+      "symbol": "camera.aperture",
+      "tags": [
+        "photography",
+        "backup"
+      ],
+      "screenshot": "capture-one-backups/screenshot.png",
+      "files": [
+        {
+          "path": "manifest.json",
+          "sha256": "a3526d48cfafbf8a66f69ab3d66b7ce9cc09e2ae3dfd05ef652a3ec74eefdacf"
+        },
+        {
+          "path": "run.sh",
+          "sha256": "c3dc7958d06ae49b6e5c8a023248d2f959b529e15ebf80e1696fd95eff72bac1"
+        }
+      ]
+    },
+    {
+      "id": "disk-space",
+      "name": "Disk space",
+      "description": "Free space on every disk, and an alarm when a disk you rely on isn't connected.",
+      "author": "Railside",
+      "symbol": "externaldrive",
+      "tags": [
+        "disks",
+        "backup"
+      ],
+      "screenshot": "disk-space/screenshot.png",
+      "files": [
+        {
+          "path": "manifest.json",
+          "sha256": "cc7f229b97f6f5759c4d826f017b31a60c9e8dafcb4510f9c8b542e121b6f246"
+        },
+        {
+          "path": "run.sh",
+          "sha256": "1a91be393d97290eadd691110b904d1f14f10a08a71c162e328bd5851d2ed542"
+        }
+      ]
+    },
+    {
+      "id": "github-actions",
+      "name": "GitHub Actions",
+      "description": "The latest workflow run of your repositories: red as soon as CI fails.",
+      "author": "Railside",
+      "symbol": "checkmark.seal",
+      "tags": [
+        "developer"
+      ],
+      "screenshot": "github-actions/screenshot.png",
+      "files": [
+        {
+          "path": "manifest.json",
+          "sha256": "defbb1b29ecefff896a9b2cbf329705de27daaf4a7d41b535e5fa7d93f766440"
+        },
+        {
+          "path": "run.sh",
+          "sha256": "95ec2599510351450752ead82eca608eaaf20ae248a9f85d44a3495ef5dd0d73"
+        }
+      ]
+    },
+    {
+      "id": "homebrew",
+      "name": "Homebrew",
+      "description": "Outdated Homebrew formulae and apps, with an Upgrade all button.",
+      "author": "Railside",
+      "symbol": "mug",
+      "tags": [
+        "developer"
+      ],
+      "screenshot": "homebrew/screenshot.png",
+      "files": [
+        {
+          "path": "manifest.json",
+          "sha256": "e92433d24a30bb337744fea9b110bd37e2dfac843b8dae8d8638edd7bafbbd7a"
+        },
+        {
+          "path": "run.sh",
+          "sha256": "595efd4071d941f0fcc95058026f4c23d4d1c1ca42a9c219b127c7da94598cf9"
+        }
+      ]
+    },
+    {
+      "id": "lightroom-backups",
+      "name": "Lightroom backups",
+      "description": "When your Lightroom Classic catalog was last backed up, and how big the previews are.",
+      "author": "Railside",
+      "symbol": "camera.aperture",
+      "tags": [
+        "photography",
+        "backup"
+      ],
+      "screenshot": "lightroom-backups/screenshot.png",
+      "files": [
+        {
+          "path": "manifest.json",
+          "sha256": "3a5eb456cceb50964ab06c01d7f9a5e69d3b0367fce216ddafeba08cefc80036"
+        },
+        {
+          "path": "run.sh",
+          "sha256": "640c644243ed769dfb8d770eea36894d442e87926a2d00100ae717fe7c637954"
+        }
+      ]
+    },
+    {
+      "id": "time-machine",
+      "name": "Time Machine",
+      "description": "When the last Time Machine backup finished, with a Back up now button.",
+      "author": "Railside",
+      "symbol": "clock.arrow.circlepath",
+      "tags": [
+        "backup",
+        "macos"
+      ],
+      "screenshot": "time-machine/screenshot.png",
+      "files": [
+        {
+          "path": "manifest.json",
+          "sha256": "990d0c92da0025b996517cacc788378a33925473b177e250729ca2228f219cba"
+        },
+        {
+          "path": "run.sh",
+          "sha256": "31883ed0469ec7b8e2b6884964c781f7c3f84f8a3d43a03fd330e7e864aae2fb"
+        }
+      ]
+    },
+    {
+      "id": "website-uptime",
+      "name": "Websites",
+      "description": "Your sites: up, fast, and how many days their HTTPS certificate has left.",
+      "author": "Railside",
+      "symbol": "globe",
+      "tags": [
+        "web",
+        "developer"
+      ],
+      "screenshot": "website-uptime/screenshot.png",
+      "files": [
+        {
+          "path": "manifest.json",
+          "sha256": "676746ce81a124f9b2bcc7c898a4ddf28b4198b22c7a7cc571a12a04a9cea1ae"
+        },
+        {
+          "path": "run.sh",
+          "sha256": "8e44dbc71e82212b8b265db4c0cc9824cf5fa6c92d95056ae8dd334fb0b6efef"
+        }
+      ]
+    }
+  ]
+}

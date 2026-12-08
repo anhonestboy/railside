@@ -54,11 +54,11 @@ public extension PluginAction {
     }
 
     /// Identifies *what* runs, not how it's labelled: renaming the button keeps the permission,
-    /// changing the command revokes it.
-    func permissionKey(pluginID: String) -> String {
+    /// changing the command — or the plugin's code (`codeHash`) — revokes it.
+    func permissionKey(pluginID: String, codeHash: String = "") -> String {
         var canonical = pluginID + "\n"
         if let command {
-            canonical += "command\n" + command.joined(separator: "\u{0}")
+            canonical += "command\n" + command.joined(separator: "\u{0}") + "\ncode\n" + codeHash
         } else if let open {
             canonical += "open\n" + open
         } else if let reveal {

@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-08
+
+### Added
+- **Settings → Plugins**: installed plugins (show, open their folder, move to the Trash), the
+  plugin catalog with screenshots, descriptions and the code to read before installing, one-click
+  **Install** and **Update**, and **Add from folder…** for plugins shared outside the catalog.
+- The plugin catalog: `examples/plugins/index.json`, built by `scripts/plugin-index.py` with the
+  SHA-256 of every file and checked in CI. Installs are verified against it; on an update your
+  edited files are kept as `<name>.previous` and the last status is kept.
+- `railside plugins catalog | install <id> | remove <id>`.
+- Plugin manifests can have a `description` and an `author`.
+
+### Changed
+- A plugin command's permission is also tied to a hash of the plugin's code: editing or updating
+  `run.sh` asks again before running it.
+
 ### Fixed
 - A section joined to a hidden or missing one (e.g. a plugin whose folder is gone) no longer
   becomes a tab of an unrelated ring: it gets its own.
@@ -90,7 +106,8 @@ First public release.
 - English and Italian localizations.
 - Homebrew formula and cask templates, CI and release workflows.
 
-[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/anhonestboy/railside/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/anhonestboy/railside/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/anhonestboy/railside/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/anhonestboy/railside/compare/v0.1.2...v0.1.3

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// Reading and writing the Plugins folder.
@@ -92,7 +93,40 @@ public enum PluginStorage {
                 plugin.statusError = describe(error)
             }
         }
+        plugin.codeHash = codeHash(directory: directory)
         return plugin
+    }
+
+    // MARK: Code
+
+    /// The plugin's code: every regular file except what scripts and Railside write (status.json,
+    /// logs, hidden files) and manifest.json (its commands are part of the permission already).
+    public static func codeFiles(directory: URL) -> [String] {
+        guard let enumerator = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: [.isRegularFileKey],
+                                                              options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return [] }
+        var files: [String] = []
+        let base = directory.standardizedFileURL.path + "/"
+        for case let url as URL in enumerator {
+            guard (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else { continue }
+            let relative = url.standardizedFileURL.path.replacingOccurrences(of: base, with: "")
+            if ["status.json", "manifest.json"].contains(relative) || relative.hasSuffix(".log") || relative.hasSuffix(".previous") { continue }
+            files.append(relative)
+            if files.count >= 500 { break }
+        }
+        return files.sorted()
+    }
+
+    public static func sha256(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    public static func codeHash(directory: URL) -> String {
+        var combined = ""
+        for file in codeFiles(directory: directory) {
+            let data = (try? Data(contentsOf: directory.appendingPathComponent(file))) ?? Data()
+            combined += file + "\u{0}" + sha256(data) + "\n"
+        }
+        return sha256(Data(combined.utf8))
     }
 
     /// Cheap change detection: folder names plus size and modification date of the two files.
@@ -103,8 +137,9 @@ public enum PluginStorage {
         var parts: [String] = []
         for name in entries.sorted() where !name.hasPrefix(".") {
             parts.append(name)
-            for file in ["manifest.json", "status.json"] {
-                let path = root.appendingPathComponent(name).appendingPathComponent(file).path
+            let directory = root.appendingPathComponent(name)
+            for file in ["manifest.json", "status.json"] + codeFiles(directory: directory) {
+                let path = directory.appendingPathComponent(file).path
                 if let attributes = try? fm.attributesOfItem(atPath: path) {
                     let date = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
                     parts.append("\(file):\(attributes[.size] ?? 0):\(date)")

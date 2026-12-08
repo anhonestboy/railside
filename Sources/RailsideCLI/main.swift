@@ -23,6 +23,7 @@ func pad(_ text: String, _ width: Int) -> String {
 
 let usage = """
 Usage: railside [ls|ports|top [n]|health|sensors|kill <port>|plugins] [--json]
+       railside plugins catalog | install <id> | remove <id>
        railside status <plugin> --state ok|warning|error|running
                 [--summary TEXT] [--progress 0..1] [--item "Label=Value"]...
                 [--error TEXT [--fix TEXT]]... [--warning TEXT [--fix TEXT]]... [--info TEXT]...
@@ -41,6 +42,49 @@ func fail(_ message: String) -> Never {
 // Plugin commands don't need a system sample: handle them first.
 if command == "status" {
     runStatus(Array(arguments.dropFirst()))
+    exit(0)
+}
+if command == "plugins", arguments.count >= 2, ["install", "remove", "catalog"].contains(arguments[1]) {
+    let sub = arguments[1]
+    let target = arguments.count > 2 ? arguments[2] : nil
+    switch sub {
+    case "catalog":
+        do {
+            let catalog = try await PluginCatalog.fetch()
+            for entry in catalog.plugins {
+                let mark: String = switch PluginCatalog.localState(of: entry) {
+                case .notInstalled: " "
+                case .installed(let update, _): update ? "↑" : "✓"
+                case .local: "·"
+                }
+                print(mark, pad(entry.id, 22), entry.description)
+            }
+            print("\n✓ installed  ↑ update available    railside plugins install <id>")
+        } catch {
+            fail("couldn't load the catalog: \(error.localizedDescription)")
+        }
+    case "install":
+        guard let target else { fail("usage: railside plugins install <id>") }
+        do {
+            let catalog = try await PluginCatalog.fetch()
+            guard let entry = catalog.plugins.first(where: { $0.id == target }) else {
+                fail("\(target) isn't in the catalog. See: railside plugins catalog")
+            }
+            let folder = try await PluginCatalog.install(entry)
+            print("✓ Installed \(entry.name) in \(Format.abbreviatingHome(folder.path))")
+            print("→ In Railside, open its ring on the rail and allow it to run.")
+        } catch {
+            fail(error.localizedDescription)
+        }
+    default:
+        guard let target else { fail("usage: railside plugins remove <id>") }
+        do {
+            try PluginCatalog.remove(pluginID: target)
+            print("✓ Removed \(target) (moved to the Trash)")
+        } catch {
+            fail(error.localizedDescription)
+        }
+    }
     exit(0)
 }
 if command == "plugins" {

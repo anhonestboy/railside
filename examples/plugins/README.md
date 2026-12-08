@@ -7,36 +7,41 @@ and a `manifest.json` (name, icon, buttons). They're plain zsh: read them, chang
 | | Example | What it watches | Runs every |
 |---|---|---|---|
 | <img src="../../docs/screenshots/plugins/photos.png" width="160"> | *(case study below)* | A weekly iCloud Photos export to an external disk | weekly |
-| <img src="../../docs/screenshots/plugins/capture-one.png" width="160"> | [`capture-one-backups`](capture-one-backups/run.sh) | Every Capture One catalog: Capture One's own backups and your clone/sync copy | 6 h |
-| <img src="../../docs/screenshots/plugins/lightroom.png" width="160"> | [`lightroom-backups`](lightroom-backups/run.sh) | When your Lightroom Classic catalog was last backed up, how big the previews are | 6 h |
-| <img src="../../docs/screenshots/plugins/disks.png" width="160"> | [`disk-space`](disk-space/run.sh) | Free space on every disk, and the disks that must be connected | 15 min |
-| <img src="../../docs/screenshots/plugins/tm.png" width="160"> | [`time-machine`](time-machine/run.sh) | The last Time Machine backup; a "Back up now" button | 1 h |
-| <img src="../../docs/screenshots/plugins/web.png" width="160"> | [`website-uptime`](website-uptime/run.sh) | Your sites: up, fast, HTTPS certificate days left | 5 min |
-| <img src="../../docs/screenshots/plugins/github.png" width="160"> | [`github-actions`](github-actions/run.sh) | The latest workflow run of your repositories | 10 min |
-| <img src="../../docs/screenshots/plugins/brew.png" width="160"> | [`homebrew`](homebrew/run.sh) | Outdated formulae and apps; an "Upgrade all" button | 6 h |
+| <img src="capture-one-backups/screenshot.png" width="160"> | [`capture-one-backups`](capture-one-backups/run.sh) | Every Capture One catalog: Capture One's own backups and your clone/sync copy | 6 h |
+| <img src="lightroom-backups/screenshot.png" width="160"> | [`lightroom-backups`](lightroom-backups/run.sh) | When your Lightroom Classic catalog was last backed up, how big the previews are | 6 h |
+| <img src="disk-space/screenshot.png" width="160"> | [`disk-space`](disk-space/run.sh) | Free space on every disk, and the disks that must be connected | 15 min |
+| <img src="time-machine/screenshot.png" width="160"> | [`time-machine`](time-machine/run.sh) | The last Time Machine backup; a "Back up now" button | 1 h |
+| <img src="website-uptime/screenshot.png" width="160"> | [`website-uptime`](website-uptime/run.sh) | Your sites: up, fast, HTTPS certificate days left | 5 min |
+| <img src="github-actions/screenshot.png" width="160"> | [`github-actions`](github-actions/run.sh) | The latest workflow run of your repositories | 10 min |
+| <img src="homebrew/screenshot.png" width="160"> | [`homebrew`](homebrew/run.sh) | Outdated formulae and apps; an "Upgrade all" button | 6 h |
 
 *Screenshots use example data.*
 
 ## Install one
 
+**In Railside**: Settings → **Plugins** → pick one in the catalog → **Install**. You can read its code
+first (**View code**). A new ring appears at the bottom of the rail (more plugins share it, as tabs):
+open it and press **Allow and run**, and from then on Railside runs the check on its schedule. If
+the check reads an external disk, macOS asks once whether Railside may access it.
+
+Settings (which disks, which sites, which repositories) are at the top of the installed `run.sh`
+(Settings → Plugins → the folder icon). When a new version is out, the catalog shows **Update**; if
+you edited `run.sh`, your version is kept next to it as `run.sh.previous`. **Remove** moves the
+plugin to the Trash.
+
+**From the terminal**:
+
 ```sh
-curl -fsSL https://raw.githubusercontent.com/anhonestboy/railside/main/examples/plugins/install.sh | zsh -s -- disk-space
+railside plugins catalog              # what's available (✓ installed, ↑ update)
+railside plugins install disk-space
+railside plugins remove disk-space
 ```
 
-Replace `disk-space` with any example. A new ring appears at the bottom of the rail (more plugins
-share it, as tabs). Open it and press **Allow and run**: from then on Railside runs the check on
-its schedule. If the check reads an external disk, macOS asks once whether Railside may access it.
+(`railside` is installed by Homebrew; with the DMG it's `/Applications/Railside.app/Contents/Helpers/railside`.
+For Railside 0.2, use `curl -fsSL https://raw.githubusercontent.com/anhonestboy/railside/main/examples/plugins/install.sh | zsh -s -- disk-space`.)
 
-The installer only copies `manifest.json` and `run.sh` to
-`~/Library/Application Support/Railside/Plugins/<name>/` — no LaunchAgents, nothing else. Settings
-(which disks, which sites, which repositories) are at the top of the installed `run.sh`.
-Reinstalling keeps your `run.sh`; `--force` replaces it. To remove a plugin:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/anhonestboy/railside/main/examples/plugins/install.sh | zsh -s -- --uninstall disk-space
-```
-
-From a clone: `zsh examples/plugins/install.sh disk-space`.
+**From a friend**: Settings → Plugins → **Add from folder…** copies a plugin folder someone shared
+with you (a zip from a message, a folder on a shared drive).
 
 ## Write your own in 5 minutes
 
@@ -135,5 +140,26 @@ Anything a script can check can be a ring:
 - **Everyone**: a domain about to expire (`whois`), a battery health check, a cron job you rely on,
   the UPS status (`pmset -g ps`), the 3-2-1 rule for your important folders.
 
-Plugins are only JSON: they can't break Railside, and they're easy to share. If you write one
-that others could use, open a pull request to add it here.
+Plugins are only JSON: they can't break Railside, and they're easy to share.
+
+## Add yours to the catalog
+
+The catalog in Settings → Plugins is this folder. To share a plugin with every Railside user:
+
+1. Fork the repository and add a folder `examples/plugins/<id>/` (lowercase, digits, `-`):
+   - `run.sh` — settings in a `# ---- Settings` block at the top, then the check, ending with
+     `railside status`. Copy the "Railside plumbing" block from any example: it finds the CLI.
+   - `manifest.json` — `name`, a one-sentence `description`, `author` (your GitHub name), `tags`,
+     `symbol`, `stale_after_hours`, a `schedule`, and the buttons.
+   - `screenshot.png` (optional) — the panel with example data, about 720 px wide.
+2. Run `python3 scripts/plugin-index.py`: it validates the folder and updates `index.json` with the
+   SHA-256 of every file.
+3. Open a pull request. CI checks the index and the script syntax.
+
+**What review looks for**, since a plugin runs with the user's permissions: it only reads what it
+says it checks; it sends nothing anywhere except to the service it monitors; no `sudo`, nothing
+destructive without a `"confirm": true` button; it finishes in seconds (or reports `running` with
+progress); it works on a clean Mac or says clearly what it needs (`gh`, an API key in the settings).
+
+Installs are verified against the checksums in `index.json`, and a plugin's command permission is
+tied to the hash of its code: after an update, Railside asks again before running it.

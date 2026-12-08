@@ -130,11 +130,11 @@ public final class PluginStore {
 
     public func isAllowed(_ action: PluginAction, of plugin: Plugin) -> Bool {
         !action.requiresPermission(directory: plugin.directory.path)
-            || permissions.contains(action.permissionKey(pluginID: plugin.id))
+            || permissions.contains(action.permissionKey(pluginID: plugin.id, codeHash: plugin.codeHash))
     }
 
     public func allow(_ action: PluginAction, of plugin: Plugin) {
-        permissions.insert(action.permissionKey(pluginID: plugin.id))
+        permissions.insert(action.permissionKey(pluginID: plugin.id, codeHash: plugin.codeHash))
         UserDefaults.standard.set(Array(permissions), forKey: Self.permissionsKey)
     }
 

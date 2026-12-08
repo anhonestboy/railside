@@ -21,14 +21,14 @@ public struct SettingsView: View {
     let state: NotchState
     @State private var page: Page
 
-    /// `initialPage`: "general", "rail", "sections" or "about".
+    /// `initialPage`: "general", "rail", "sections", "plugins", "updates" or "about".
     public init(state: NotchState, initialPage: String? = nil) {
         self.state = state
         _page = State(initialValue: Page(rawValue: initialPage ?? "") ?? .general)
     }
 
     enum Page: String, CaseIterable, Identifiable {
-        case general, rail, sections, updates, about
+        case general, rail, sections, plugins, updates, about
         var id: Self { self }
 
         var title: String {
@@ -36,6 +36,7 @@ public struct SettingsView: View {
             case .general: L("General")
             case .rail: L("Side rail")
             case .sections: L("Sections")
+            case .plugins: L("Plugins")
             case .updates: L("Updates")
             case .about: L("About")
             }
@@ -46,6 +47,7 @@ public struct SettingsView: View {
             case .general: "gearshape"
             case .rail: "sidebar.right"
             case .sections: "square.stack.3d.up"
+            case .plugins: "puzzlepiece.extension"
             case .updates: "arrow.down.circle"
             case .about: "info.circle"
             }
@@ -63,6 +65,7 @@ public struct SettingsView: View {
                     case .general: GeneralPage(settings: state.settings)
                     case .rail: RailPage(state: state, settings: state.settings)
                     case .sections: SectionsPage(layout: state.layout)
+                    case .plugins: PluginsPage(state: state, store: PluginStore.shared, catalog: PluginCatalogStore.shared)
                     case .updates: UpdatesPage(center: UpdateCenter.shared)
                     case .about: AboutPage()
                     }
@@ -122,7 +125,7 @@ public struct SettingsView: View {
 
 // MARK: - Building blocks
 
-private struct SettingsCard<Content: View>: View {
+struct SettingsCard<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
@@ -131,7 +134,7 @@ private struct SettingsCard<Content: View>: View {
     }
 }
 
-private struct SettingsRow<Control: View>: View {
+struct SettingsRow<Control: View>: View {
     let title: String
     var detail: String? = nil
     var showsDivider = true
@@ -292,44 +295,6 @@ private struct SectionsPage: View {
             Spacer()
             PillButton(title: L("Reset to defaults")) { layout.reset() }
         }
-
-        PluginsCard(store: PluginStore.shared)
-    }
-}
-
-/// Status plugins: where they live, how to write one, and the commands they're allowed to run.
-private struct PluginsCard: View {
-    let store: PluginStore
-
-    var body: some View {
-        SettingsCard {
-            SettingsRow(title: L("Plugins"),
-                        detail: Lp("1 plugin found. Scripts add sections by writing a status.json file.",
-                                   "%ld plugins found. Scripts add sections by writing a status.json file.",
-                                   store.plugins.count)) {
-                HStack(spacing: 6) {
-                    PillButton(title: L("How to")) {
-                        NSWorkspace.shared.open(URL(string: "https://github.com/anhonestboy/railside/blob/main/docs/plugins.md")!)
-                    }
-                    PillButton(title: L("Open folder")) {
-                        let root = PluginStorage.root
-                        try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-                        NSWorkspace.shared.open(root)
-                        store.reloadNow()
-                    }
-                }
-            }
-            SettingsRow(title: L("Allowed commands"),
-                        detail: store.permissions.isEmpty
-                            ? L("Plugins ask before running a command for the first time.")
-                            : Lp("1 command allowed. Revoke to be asked again.", "%ld commands allowed. Revoke to be asked again.",
-                                 store.permissions.count),
-                        showsDivider: false) {
-                PillButton(title: L("Revoke all")) { store.revokeAllPermissions() }
-                    .disabled(store.permissions.isEmpty)
-                    .opacity(store.permissions.isEmpty ? 0.45 : 1)
-            }
-        }
     }
 }
 
@@ -442,7 +407,7 @@ private struct AboutPage: View {
         }
         SettingsCard {
             SettingsRow(title: L("Privacy"),
-                        detail: L("Railside collects nothing. It goes online only to check for updates on GitHub, and you can turn that off. Everything else is read locally; clipboard history stays in memory."),
+                        detail: L("Railside collects nothing. It goes online only to check for updates on GitHub (you can turn that off) and to load the plugin catalog while Settings → Plugins is open. Everything else is read locally; clipboard history stays in memory."),
                         showsDivider: false) { EmptyView() }
         }
     }

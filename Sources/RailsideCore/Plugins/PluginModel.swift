@@ -36,6 +36,9 @@ public struct PluginManifest: Codable, Sendable, Equatable {
     public var name: String?
     /// SF Symbol for the ring and the panel.
     public var symbol: String?
+    /// One sentence, shown in Settings and in the catalog.
+    public var description: String?
+    public var author: String?
     /// No new status for this long → the plugin turns orange ("no run for N hours").
     public var staleAfterHours: Double?
     public var actions: [PluginAction]?
@@ -43,7 +46,7 @@ public struct PluginManifest: Codable, Sendable, Equatable {
     public var schedule: PluginSchedule?
 
     enum CodingKeys: String, CodingKey {
-        case version, id, name, symbol, actions, schedule
+        case version, id, name, symbol, description, author, actions, schedule
         case staleAfterHours = "stale_after_hours"
     }
 
@@ -188,9 +191,13 @@ public struct Plugin: Sendable, Equatable, Identifiable {
     public var manifestError: String?
     public var status: PluginStatus?
     public var statusError: String?
+    /// Hash of the plugin's code (every file but status.json, manifest.json and logs): a command's
+    /// permission is tied to it, so changed code asks again.
+    public var codeHash: String
 
     public init(id: String, directory: URL, manifest: PluginManifest? = nil, manifestError: String? = nil,
-                status: PluginStatus? = nil, statusError: String? = nil) {
+                status: PluginStatus? = nil, statusError: String? = nil, codeHash: String = "") {
+        self.codeHash = codeHash
         self.id = id
         self.directory = directory
         self.manifest = manifest

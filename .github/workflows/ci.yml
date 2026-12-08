@@ -10,6 +10,11 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Translations and plugin catalog
+        run: |
+          python3 scripts/check-l10n.py it
+          python3 scripts/plugin-index.py --check
+          for f in examples/plugins/*/run.sh examples/plugins/install.sh; do zsh -n "$f"; done
       - name: Build
         run: swift build
       - name: Test

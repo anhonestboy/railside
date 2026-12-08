@@ -227,3 +227,90 @@ private func plugin(_ status: PluginStatus?, staleAfterHours: Double? = 24) -> P
     #expect(ModuleSlots.groups(items, available: ["processes", "sensors", "plugin.b", "dev"])
             == [["processes", "sensors"], ["plugin.b"], ["dev"]])
 }
+
+// MARK: - Code hash and catalog
+
+private func tempDirectory(_ name: String) throws -> URL {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("railside-\(name)-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+    return url
+}
+
+@Test func changedCodeRevokesThePermission() throws {
+    let folder = try tempDirectory("code")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    try Data("echo one".utf8).write(to: folder.appendingPathComponent("run.sh"))
+    try Data(#"{"state":"ok"}"#.utf8).write(to: folder.appendingPathComponent("status.json"))
+    let before = PluginStorage.codeHash(directory: folder)
+
+    try Data(#"{"state":"error"}"#.utf8).write(to: folder.appendingPathComponent("status.json"))
+    try Data(#"{"name":"x"}"#.utf8).write(to: folder.appendingPathComponent("manifest.json"))
+    #expect(PluginStorage.codeHash(directory: folder) == before) // status and manifest aren't code
+
+    try Data("echo two".utf8).write(to: folder.appendingPathComponent("run.sh"))
+    let after = PluginStorage.codeHash(directory: folder)
+    #expect(after != before)
+    let action = PluginAction(id: "run", title: "Run", command: ["/bin/zsh", "{dir}/run.sh"])
+    #expect(action.permissionKey(pluginID: "p", codeHash: before) != action.permissionKey(pluginID: "p", codeHash: after))
+}
+
+@Test func installsFromTheCatalogAndVerifiesFiles() async throws {
+    let catalogDir = try tempDirectory("catalog")
+    let root = try tempDirectory("root")
+    defer { try? FileManager.default.removeItem(at: catalogDir); try? FileManager.default.removeItem(at: root) }
+
+    func publish(_ script: String) throws -> PluginCatalog.Entry {
+        let folder = catalogDir.appendingPathComponent("nas")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let manifest = Data(#"{"name":"NAS","description":"Is the NAS up?"}"#.utf8)
+        try manifest.write(to: folder.appendingPathComponent("manifest.json"))
+        try Data(script.utf8).write(to: folder.appendingPathComponent("run.sh"))
+        return PluginCatalog.Entry(id: "nas", name: "NAS", description: "Is the NAS up?", files: [
+            .init(path: "manifest.json", sha256: PluginStorage.sha256(manifest)),
+            .init(path: "run.sh", sha256: PluginStorage.sha256(Data(script.utf8))),
+        ])
+    }
+    let index = catalogDir.appendingPathComponent("index.json")
+
+    var entry = try publish("#!/bin/zsh\necho v1\n")
+    #expect(PluginCatalog.localState(of: entry, root: root) == .notInstalled)
+    let installed = try await PluginCatalog.install(entry, catalogURL: index, root: root)
+    #expect(FileManager.default.isExecutableFile(atPath: installed.appendingPathComponent("run.sh").path))
+    #expect(PluginCatalog.localState(of: entry, root: root) == .installed(updateAvailable: false, edited: false))
+    #expect(PluginStorage.loadAll(root: root).map(\.id) == ["nas"]) // the hidden record isn't a plugin
+
+    // The user edits the settings, the script writes a status, then a new version comes out.
+    try Data("#!/bin/zsh\nHOST=mine\necho v1\n".utf8).write(to: installed.appendingPathComponent("run.sh"))
+    try Data(#"{"state":"ok"}"#.utf8).write(to: installed.appendingPathComponent("status.json"))
+    #expect(PluginCatalog.localState(of: entry, root: root) == .installed(updateAvailable: false, edited: true))
+    entry = try publish("#!/bin/zsh\necho v2\n")
+    #expect(PluginCatalog.localState(of: entry, root: root) == .installed(updateAvailable: true, edited: true))
+    try await PluginCatalog.install(entry, catalogURL: index, root: root)
+    let folder = root.appendingPathComponent("nas")
+    #expect(try String(contentsOf: folder.appendingPathComponent("run.sh"), encoding: .utf8).contains("v2"))
+    #expect(try String(contentsOf: folder.appendingPathComponent("run.sh.previous"), encoding: .utf8).contains("HOST=mine"))
+    #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent("status.json").path))
+
+    // A file that doesn't match its checksum installs nothing.
+    var tampered = entry
+    tampered.files[1].sha256 = String(repeating: "0", count: 64)
+    await #expect(throws: PluginCatalog.InstallError.checksum("run.sh")) {
+        try await PluginCatalog.install(tampered, catalogURL: index, root: root)
+    }
+    var escaping = entry
+    escaping.files[1].path = "../evil.sh"
+    await #expect(throws: PluginCatalog.InstallError.self) {
+        try await PluginCatalog.install(escaping, catalogURL: index, root: root)
+    }
+
+    try PluginCatalog.remove(pluginID: "nas", root: root)
+    #expect(PluginCatalog.localState(of: entry, root: root) == .notInstalled)
+}
+
+@Test func catalogIndexDecodes() throws {
+    let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("examples/plugins/index.json")
+    let catalog = try JSONDecoder().decode(PluginCatalog.self, from: Data(contentsOf: url))
+    #expect(catalog.plugins.count >= 7)
+    #expect(catalog.plugins.allSatisfy { $0.files.contains { $0.path == "run.sh" } && !$0.description.isEmpty })
+}

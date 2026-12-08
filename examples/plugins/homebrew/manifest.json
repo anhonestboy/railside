@@ -2,6 +2,9 @@
   "version": 1,
   "name": "Homebrew",
   "symbol": "mug",
+  "description": "Outdated Homebrew formulae and apps, with an Upgrade all button.",
+  "author": "Railside",
+  "tags": ["developer"],
   "stale_after_hours": 48,
   "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 360},
   "actions": [

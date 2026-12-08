@@ -2,6 +2,9 @@
   "version": 1,
   "name": "Lightroom backups",
   "symbol": "camera.aperture",
+  "description": "When your Lightroom Classic catalog was last backed up, and how big the previews are.",
+  "author": "Railside",
+  "tags": ["photography", "backup"],
   "stale_after_hours": 30,
   "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 360},
   "actions": [

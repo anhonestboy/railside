@@ -201,7 +201,6 @@
 "Quit %@" = "Esci da %@";
 "Quit Railside" = "Esci da Railside";
 "Railside %@ is available" = "Railside %@ è disponibile";
-"Railside collects nothing. It goes online only to check for updates on GitHub, and you can turn that off. Everything else is read locally; clipboard history stays in memory." = "Railside non raccoglie nulla. Va online solo per cercare aggiornamenti su GitHub, e puoi disattivarlo. Tutto il resto viene letto localmente; la cronologia appunti resta in memoria.";
 "Railside goes online only for this check (GitHub). With automatic checks off, it never connects unless you click Check now." = "Railside va online solo per questo controllo (GitHub). Con il controllo automatico disattivato non si connette mai, a meno che tu non clicchi Controlla ora.";
 "Railside is up to date" = "Railside è aggiornato";
 "Railside Settings" = "Impostazioni di Railside";
@@ -283,9 +282,7 @@
 
 /* Status plugins */
 "%ld commands allowed. Revoke to be asked again." = "%ld comandi consentiti. Revoca per farti chiedere di nuovo.";
-"%ld plugins found. Scripts add sections by writing a status.json file." = "%ld plugin trovati. Gli script aggiungono sezioni scrivendo un file status.json.";
 "1 command allowed. Revoke to be asked again." = "1 comando consentito. Revoca per farti chiedere di nuovo.";
-"1 plugin found. Scripts add sections by writing a status.json file." = "1 plugin trovato. Gli script aggiungono sezioni scrivendo un file status.json.";
 "Actions" = "Azioni";
 "Allow and run" = "Consenti ed esegui";
 "Allow and open" = "Consenti e apri";
@@ -310,7 +307,6 @@
 "Open log" = "Apri log";
 "Plugin not found" = "Plugin non trovato";
 "Plugins" = "Plugin";
-"Plugins ask before running a command for the first time." = "I plugin chiedono il permesso prima di eseguire un comando per la prima volta.";
 "Revoke all" = "Revoca tutti";
 "Running for %@: the script may have stopped." = "In corso da %@: lo script potrebbe essersi fermato.";
 "Running…" = "In corso…";
@@ -328,3 +324,35 @@
 "%@ (missing)" = "%@ (mancante)";
 "Allow “%@” to run this every %@?" = "Consentire a “%@” di eseguire questo comando ogni %@?";
 "Open to allow it to run." = "Aprilo per consentirgli di girare.";
+
+/* Plugin catalog */
+"A local plugin has this name" = "C'è già un plugin locale con questo nome";
+"A plugin called “%@” is already installed." = "Un plugin chiamato “%@” è già installato.";
+"A plugin someone shared with you: a folder with run.sh and manifest.json." = "Un plugin che qualcuno ti ha condiviso: una cartella con run.sh e manifest.json.";
+"A script that ends with railside status. Five minutes, with the tutorial." = "Uno script che finisce con railside status. Cinque minuti, con il tutorial.";
+"Add from folder…" = "Aggiungi da cartella…";
+"Catalog" = "Catalogo";
+"Choose…" = "Scegli…";
+"Couldn't load the catalog: %@" = "Impossibile caricare il catalogo: %@";
+"Hide code" = "Nascondi codice";
+"Install" = "Installa";
+"Installed" = "Installato";
+"Installed. Open its ring on the rail and allow it to run." = "Installato. Apri il suo anello sulla barra e consentigli di girare.";
+"Loading the catalog…" = "Caricamento del catalogo…";
+"Loading…" = "Caricamento…";
+"More" = "Altro";
+"Move to Trash?" = "Nel Cestino?";
+"No plugins yet." = "Ancora nessun plugin.";
+"Plugins are small scripts that add a section: backups, disks, websites, CI… Install one from the catalog, or add a folder someone shared with you." = "I plugin sono piccoli script che aggiungono una sezione: backup, dischi, siti, CI… Installane uno dal catalogo, o aggiungi una cartella che qualcuno ti ha condiviso.";
+"Plugins ask before running a command for the first time, and again when their code changes." = "I plugin chiedono il permesso prima di eseguire un comando la prima volta, e di nuovo quando il loro codice cambia.";
+"Railside collects nothing. It goes online only to check for updates on GitHub (you can turn that off) and to load the plugin catalog while Settings → Plugins is open. Everything else is read locally; clipboard history stays in memory." = "Railside non raccoglie nulla. Va online solo per cercare aggiornamenti su GitHub (si può disattivare) e per caricare il catalogo dei plugin mentre Impostazioni → Plugin è aperta. Tutto il resto viene letto in locale; la cronologia degli appunti resta in memoria.";
+"Reload" = "Ricarica";
+"Rename the folder with letters, digits and dashes only." = "Rinomina la cartella usando solo lettere, numeri e trattini.";
+"Retry" = "Riprova";
+"That folder isn't a plugin: it has no manifest.json or run.sh." = "Quella cartella non è un plugin: non ha manifest.json né run.sh.";
+"The catalog is loaded from GitHub only while this page is open. Plugins run as you: read the code of plugins you didn't write — every catalog plugin is reviewed, and its files are checked against the catalog when installed." = "Il catalogo viene caricato da GitHub solo mentre questa pagina è aperta. I plugin girano con i tuoi permessi: leggi il codice di quelli che non hai scritto tu. Ogni plugin del catalogo è revisionato, e i suoi file vengono verificati sul catalogo durante l'installazione.";
+"Update" = "Aggiorna";
+"View code" = "Vedi codice";
+"Write your own" = "Scrivine uno tuo";
+"Your edits are kept as .previous" = "Le tue modifiche restano in .previous";
+"by %@" = "di %@";

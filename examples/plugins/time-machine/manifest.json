@@ -2,6 +2,9 @@
   "version": 1,
   "name": "Time Machine",
   "symbol": "clock.arrow.circlepath",
+  "description": "When the last Time Machine backup finished, with a Back up now button.",
+  "author": "Railside",
+  "tags": ["backup", "macos"],
   "stale_after_hours": 26,
   "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 60},
   "actions": [

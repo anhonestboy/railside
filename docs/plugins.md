@@ -124,8 +124,9 @@ A plugin folder can ask Railside to run things, so:
 
 - **Commands** run with `Process`, as an executable path plus arguments: **no shell**, no
   interpolation. The first time, the panel shows the full command and asks **Allow and run**. The
-  permission is tied to the plugin and to the exact command: renaming the button keeps it, changing
-  the command asks again. Settings → Sections → Plugins → **Revoke all** forgets every permission.
+  permission is tied to the plugin, to the exact command **and to the plugin's code** (a hash of
+  every file in its folder except `manifest.json`, `status.json` and logs): renaming the button
+  keeps it, changing the command or editing `run.sh` asks again. Settings → Sections → Plugins → **Revoke all** forgets every permission.
 - **Commands run detached.** Railside starts them and doesn't wait: no timeout, so a 30-minute
   backup is never killed. The result comes back through `status.json` (`running` → `ok`/`error`).
   While the plugin is `running`, command buttons are disabled. Output goes to
@@ -163,6 +164,18 @@ fi
 $RAILSIDE status backup-photos --state ok --quiet \
   --summary "$new new photos" --item "Library=$total photos" --item "Free space=$free"
 ```
+
+## The catalog
+
+Settings → Plugins lists the plugins in
+[`examples/plugins/index.json`](../examples/plugins/index.json) (fetched from GitHub only while that
+page is open), installs one with a click, and shows **Update** when a new version is published. The
+index carries the SHA-256 of every file: a download that doesn't match installs nothing. Installed
+plugins keep a hidden `.catalog.json` with those hashes, so Railside can tell an update from your
+own edits. How to publish one: [Add yours to the catalog](../examples/plugins/README.md#add-yours-to-the-catalog).
+
+`RAILSIDE_CATALOG_URL` points Railside and the CLI at another `index.json` (a fork, or a local
+`file://` path while developing).
 
 ## Not in scope (yet)
 

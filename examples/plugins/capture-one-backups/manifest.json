@@ -2,6 +2,9 @@
   "version": 1,
   "name": "Capture One backups",
   "symbol": "camera.aperture",
+  "description": "Every Capture One catalog: Capture One's own backups and your clone or sync copy.",
+  "author": "Railside",
+  "tags": ["photography", "backup"],
   "stale_after_hours": 30,
   "schedule": {"command": ["/bin/zsh", "{dir}/run.sh"], "every_minutes": 360},
   "actions": [
