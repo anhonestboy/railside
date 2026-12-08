@@ -19,6 +19,8 @@ and a `manifest.json` (name, icon, buttons). They're plain zsh: read them, chang
 
 ## Install one
 
+<p align="center"><img src="../../docs/screenshots/settings-plugins.png" width="560" alt="Settings → Plugins: the catalog"></p>
+
 **In Railside**: Settings → **Plugins** → pick one in the catalog → **Install**. You can read its code
 first (**View code**). A new ring appears at the bottom of the rail (more plugins share it, as tabs):
 open it and press **Allow and run**, and from then on Railside runs the check on its schedule. If
