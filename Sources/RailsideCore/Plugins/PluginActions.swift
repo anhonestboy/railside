@@ -73,6 +73,8 @@ public extension PluginAction {
             canonical += "command\n" + command.joined(separator: "\u{0}") + "\ncode\n" + codeHash
         } else if let open {
             canonical += "open\n" + open
+            // A file of the plugin (a .desktop, a script…) runs its content: editing it asks again.
+            if open.contains("{dir}") { canonical += "\ncode\n" + codeHash }
         } else if let reveal {
             canonical += "reveal\n" + reveal
         }

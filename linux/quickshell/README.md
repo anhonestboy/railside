@@ -159,7 +159,18 @@ Italian strings come from `Resources/it.lproj/Localizable.strings` (the Mac's ow
 
 ## Install
 
-From a checkout of this repository (per user, no `sudo`):
+The latest release, prebuilt for x86_64 and aarch64 (per user, no `sudo`):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/anhonestboy/railside/main/linux/get.sh | sh                 # install or update
+curl -fsSL https://raw.githubusercontent.com/anhonestboy/railside/main/linux/get.sh | sh -s -- --uninstall # remove (settings are kept)
+```
+
+It downloads `railside-linux-<arch>.tar.gz` from the release, checks its sha256 and runs the
+`linux/install.sh` inside it. The prebuilt CLI needs glibc 2.35 or later and libcurl (Fedora 36+,
+Ubuntu 22.04+, Debian 12+, Arch). `RAILSIDE_VERSION=0.4.0` installs a given release.
+
+From a checkout instead (to run your own changes):
 
 ```sh
 linux/install.sh               # builds the CLI and installs everything
@@ -167,7 +178,7 @@ linux/install.sh --uninstall   # removes it again (settings are kept)
 ```
 
 It builds `railside` with Swift 6 if it's installed, otherwise in a `swift:6.1` container with
-podman or docker (the first run downloads about 3 GB), then installs:
+podman or docker (the first run downloads about 3 GB). Either way it installs:
 
 | Path | What |
 |---|---|
@@ -179,6 +190,7 @@ podman or docker (the first run downloads about 3 GB), then installs:
 Settings, notes and plugin permissions live in `~/.config/railside` and
 `~/.local/share/Railside`; the installer never touches them. Run it again to update; it restarts
 a running panel. `--binary PATH` installs an already built `railside-cli` instead of building.
+`linux/package.sh X.Y.Z` builds the release archive (the release workflow runs it).
 
 ## Requirements
 

@@ -40,6 +40,9 @@ Rectangle {
         selectByMouse: true
         clip: true
         onAccepted: field.accepted()
+        // Esc clears the text first, then (next press) closes the panel: claim the key from the
+        // window's Esc shortcut only while there is text.
+        Keys.onShortcutOverride: event => event.accepted = (event.key === Qt.Key_Escape && text !== "")
         Keys.onEscapePressed: event => { if (text !== "") { text = ""; event.accepted = true; } else event.accepted = false; }
         Text {
             visible: input.text === ""

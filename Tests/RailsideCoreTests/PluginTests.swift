@@ -383,3 +383,33 @@ private func tempDirectory(_ name: String) throws -> URL {
     #expect(here == ["any", "mac"])
     #endif
 }
+
+@Test func hiddenFilesAreCodeAndRiskyKeysAreIgnored() throws {
+    let folder = try tempDirectory("hidden")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    try Data("source ./.lib.sh".utf8).write(to: folder.appendingPathComponent("run.sh"))
+    try Data("echo one".utf8).write(to: folder.appendingPathComponent(".lib.sh"))
+    let before = PluginStorage.codeHash(directory: folder)
+    try Data("echo two".utf8).write(to: folder.appendingPathComponent(".lib.sh"))
+    #expect(PluginStorage.codeHash(directory: folder) != before) // `source ./.lib.sh` is code too
+
+    // What Railside itself writes isn't code.
+    let edited = PluginStorage.codeHash(directory: folder)
+    try Data("{}".utf8).write(to: folder.appendingPathComponent(".catalog.json"))
+    try FileManager.default.createDirectory(at: folder.appendingPathComponent(".git"), withIntermediateDirectories: true)
+    try Data("x".utf8).write(to: folder.appendingPathComponent(".git/HEAD"))
+    #expect(PluginStorage.codeHash(directory: folder) == edited)
+
+    for key in ["ZDOTDIR", "BASH_ENV", "LD_PRELOAD", "DYLD_INSERT_LIBRARIES", "NODE_OPTIONS", "GIT_SSH_COMMAND", "RAILSIDE_X"] {
+        #expect(!PluginSetting(key: key, title: key, type: .text).hasValidKey, "\(key)")
+    }
+    for key in ["URLS", "MAX_DAYS", "BACKUP_DIR"] {
+        #expect(PluginSetting(key: key, title: key, type: .text).hasValidKey, "\(key)")
+    }
+
+    // Opening a file of the plugin follows its code; opening a URL doesn't.
+    let file = PluginAction(id: "o", title: "Open", open: "{dir}/app.desktop")
+    #expect(file.permissionKey(pluginID: "p", codeHash: "a") != file.permissionKey(pluginID: "p", codeHash: "b"))
+    let url = PluginAction(id: "u", title: "Open", open: "https://example.com")
+    #expect(url.permissionKey(pluginID: "p", codeHash: "a") == url.permissionKey(pluginID: "p", codeHash: "b"))
+}

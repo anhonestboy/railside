@@ -6,6 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-08
+
+### Added
+- **Linux (beta).** The rail on Wayland, rebuilt with Quickshell (developed on Hyprland, Fedora
+  Asahi Remix): every section, settings, plugins, clipboard, shelf, notes and tools. Install or
+  update with `curl -fsSL https://raw.githubusercontent.com/anhonestboy/railside/main/linux/get.sh | sh`
+  (prebuilt for x86_64 and aarch64, per user, no sudo). See `linux/quickshell/README.md`.
+- `railside watch`: one JSON line per sample, for panels and status bars.
+- Plugin catalog entries declare their platforms; macOS-only plugins are hidden on Linux.
+
+### Changed
+- Plugin permissions also cover hidden files in the plugin's folder and, for `open` actions on the
+  plugin's own files, the plugin's code: editing them asks again. Settings can't use names that
+  change how the shell or an interpreter runs (`ZDOTDIR`, `BASH_ENV`, `NODE_OPTIONS`, `LD_*`…).
+- `railside tools uuid` prints lowercase UUIDs by default, like the Tools section (`--uppercase`).
+
+### Fixed
+- `railside tools timestamp`, `tools lorem` and `watch --interval` no longer crash on huge or
+  infinite numbers.
+
 ## [0.3.2] — 2026-12-08
 
 ### Added

@@ -131,7 +131,9 @@ the schedule again, so the result shows up right away.
 | `folder` | **Choose…** (`~` expands) | `$KEY` |
 | `folders` | **Add folder…** | `$KEY` is an array |
 
-`key` is an uppercase shell name (`URLS`, `MAX_DAYS`); names like `PATH` or `HOME` are ignored.
+`key` is an uppercase shell name (`URLS`, `MAX_DAYS`). Names the shell, the loader or an interpreter
+react to (`PATH`, `HOME`, `ZDOTDIR`, `BASH_ENV`, `NODE_OPTIONS`, `PYTHONPATH`, anything starting with
+`LD_`, `DYLD_`, `GIT_`, `LC_`, `XDG_`, `RAILSIDE_`…) are ignored.
 `title` is required; `help`, `placeholder` and `default` are optional. The script reads its settings
 with one line, which works however it's started (Railside, a terminal, cron):
 
@@ -165,8 +167,9 @@ A plugin folder can ask Railside to run things, so:
 - **Commands** run with `Process`, as an executable path plus arguments: **no shell**, no
   interpolation. The first time, the panel shows the full command and asks **Allow and run**. The
   permission is tied to the plugin, to the exact command **and to the plugin's code** (a hash of
-  every file in its folder except `manifest.json`, `status.json` and logs): renaming the button
-  keeps it, changing the command or editing `run.sh` asks again. Settings → Sections → Plugins → **Revoke all** forgets every permission.
+  every file in its folder, hidden ones included, except `manifest.json`, `status.json`,
+  `settings.json` and logs): renaming the button keeps it, changing the command or editing `run.sh`
+  asks again. Opening a file of the plugin (`{dir}/…`) is tied to its code the same way. Settings → Sections → Plugins → **Revoke all** forgets every permission.
 - **Commands run detached.** Railside starts them and doesn't wait: no timeout, so a 30-minute
   backup is never killed. The result comes back through `status.json` (`running` → `ok`/`error`).
   While the plugin is `running`, command buttons are disabled. Output goes to

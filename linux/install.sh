@@ -1,7 +1,8 @@
 #!/bin/sh
-# Installs Railside for Linux from this checkout: the `railside` CLI and the Quickshell panel.
+# Installs Railside for Linux: the `railside` CLI and the Quickshell panel. Runs from a checkout
+# (builds the CLI) or from a release archive (uses its prebuilt CLI; see linux/get.sh).
 #
-#   linux/install.sh                    build the CLI and install everything (per user, no sudo)
+#   linux/install.sh                    install everything (per user, no sudo)
 #   linux/install.sh --binary PATH      use an already built railside-cli instead of building
 #   linux/install.sh --uninstall        remove what this script installed (settings are kept)
 #
@@ -44,7 +45,13 @@ if [ "${1:-}" = "--binary" ]; then
     [ -x "$BINARY" ] || die "--binary needs the path of an executable railside-cli"
 elif [ -n "${1:-}" ]; then
     die "unknown option $1 (see the top of this script)"
+elif [ -x "$REPO/railside" ] && [ -f "$REPO/railside" ]; then
+    BINARY=$REPO/railside   # release archive: prebuilt
 fi
+
+# Version shown in Settings: the archive's VERSION, or the checkout's latest tag.
+VERSION=$(cat "$REPO/VERSION" 2>/dev/null || git -C "$REPO" describe --tags --always 2>/dev/null || echo dev)
+VERSION=${VERSION#v}
 
 # --- Requirements ----------------------------------------------------------------------------
 has qs || has quickshell || warn "Quickshell is missing: the panel needs it (Fedora: sudo dnf install quickshell; Arch: quickshell)"
@@ -89,7 +96,7 @@ fi
 # --- Install ---------------------------------------------------------------------------------
 mkdir -p "$BIN_DIR"
 install -m 755 "$BINARY" "$BIN_DIR/railside"
-"$BIN_DIR/railside" --help >/dev/null 2>&1 || die "$BIN_DIR/railside doesn't run on this system"
+"$BIN_DIR/railside" --help >/dev/null 2>&1 || die "$BIN_DIR/railside doesn't run on this system (the prebuilt one needs glibc 2.35+ and libcurl; or build from source: git clone https://github.com/anhonestboy/railside && railside/linux/install.sh)"
 
 # The panel finds ../../Resources relative to itself, so keep the repo's layout.
 rm -rf "$SHARE.new"
@@ -97,6 +104,7 @@ mkdir -p "$SHARE.new/linux" "$SHARE.new/Resources"
 cp -R "$REPO/linux/quickshell" "$SHARE.new/linux/quickshell"
 cp -R "$REPO/Resources/it.lproj" "$SHARE.new/Resources/"
 cp "$REPO/Resources/AppIcon-1024.png" "$SHARE.new/Resources/"
+printf '%s\n' "$VERSION" > "$SHARE.new/VERSION"
 rm -rf "$SHARE"
 mv "$SHARE.new" "$SHARE"
 
@@ -128,13 +136,14 @@ fi
 
 cat <<EOF
 
-✓ Railside installed
+✓ Railside $VERSION installed
   CLI    $BIN_DIR/railside   (try: railside health)
   Panel  $PANEL
 $( [ "$RUNNING" = yes ] && echo "  The running panel was restarted." )
 
 Start the panel:   qs -p $PANEL -d -n
 Stop it:           qs kill -p $PANEL
+Update:            run the installer again
 
 Hyprland (hyprland.lua), start at login and keys:
   hl.on("hyprland.start", function() hl.exec_cmd("qs -p $PANEL -d -n") end)
