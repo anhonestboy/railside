@@ -104,16 +104,22 @@ public enum PluginStorage {
     // MARK: Code
 
     /// The plugin's code: every regular file except what scripts and Railside write (status.json,
-    /// settings.json, logs, hidden files) and manifest.json (its commands are part of the permission).
+    /// settings.json, logs, the catalog record) and manifest.json (its commands are part of the
+    /// permission). Hidden files count: a script can source `./.lib.sh` or zsh can read `./.zshenv`.
     public static func codeFiles(directory: URL) -> [String] {
-        guard let enumerator = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: [.isRegularFileKey],
-                                                              options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return [] }
+        guard let enumerator = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: [.isRegularFileKey, .isDirectoryKey],
+                                                              options: [.skipsPackageDescendants]) else { return [] }
         var files: [String] = []
         let base = directory.standardizedFileURL.path + "/"
+        let ignored: Set<String> = ["status.json", "manifest.json", "settings.json", PluginCatalog.recordName, ".DS_Store"]
         for case let url as URL in enumerator {
+            if url.lastPathComponent == ".git", (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+                enumerator.skipDescendants()
+                continue
+            }
             guard (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else { continue }
             let relative = url.standardizedFileURL.path.replacingOccurrences(of: base, with: "")
-            if ["status.json", "manifest.json", "settings.json"].contains(relative) || relative.hasSuffix(".log") || relative.hasSuffix(".previous") { continue }
+            if ignored.contains(relative) || url.lastPathComponent == ".DS_Store" || relative.hasSuffix(".log") || relative.hasSuffix(".previous") { continue }
             files.append(relative)
             if files.count >= 500 { break }
         }

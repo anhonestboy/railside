@@ -35,11 +35,23 @@ public struct PluginSetting: Codable, Sendable, Equatable, Identifiable {
         self.default = value
     }
 
+    /// Names a setting can't use: they'd clobber the environment a script relies on, or make the
+    /// shell, the dynamic loader or an interpreter run other code (`ZDOTDIR=.` → `./.zshenv`).
+    static let reservedKeys: Set<String> = [
+        "PATH", "HOME", "USER", "LOGNAME", "SHELL", "IFS", "PWD", "OLDPWD", "TMPDIR", "LANG", "TERM", "ID", "RS",
+        "RAILSIDE", "RAILSIDE_PLUGIN_ID", "RAILSIDE_PLUGIN_DIR", "RAILSIDE_PLUGINS_DIR",
+        "ZDOTDIR", "ENV", "BASH_ENV", "CDPATH", "FPATH", "MODULE_PATH", "PROMPT_COMMAND", "PS4", "HISTFILE", "MAIL", "MAILPATH",
+        "EDITOR", "VISUAL", "PAGER", "BROWSER", "SSH_ASKPASS", "SUDO_ASKPASS", "SSH_AUTH_SOCK", "DISPLAY", "WAYLAND_DISPLAY",
+        "DBUS_SESSION_BUS_ADDRESS", "NODE_OPTIONS", "NODE_PATH", "PYTHONPATH", "PYTHONSTARTUP", "PYTHONHOME", "PYTHONUSERBASE",
+        "PERL5LIB", "PERL5OPT", "PERLLIB", "RUBYOPT", "RUBYLIB", "GEM_HOME", "GEM_PATH", "JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS",
+        "CLASSPATH", "GOFLAGS", "CURL_HOME", "WGETRC", "GNUPGHOME", "MANPAGER", "LESSOPEN", "LESSCLOSE", "TZDIR",
+    ]
+    static let reservedPrefixes = ["LD_", "DYLD_", "GIT_", "LC_", "XDG_", "BASH_FUNC_", "NPM_CONFIG_", "PIP_", "HOMEBREW_", "RAILSIDE_"]
+
     /// Shell-safe names that can't clobber the environment a script relies on.
     public var hasValidKey: Bool {
-        let reserved: Set<String> = ["PATH", "HOME", "USER", "SHELL", "IFS", "PWD", "TMPDIR", "LANG", "ID", "RS",
-                                     "RAILSIDE", "RAILSIDE_PLUGIN_ID", "RAILSIDE_PLUGIN_DIR", "RAILSIDE_PLUGINS_DIR"]
-        guard let first = key.first, first.isUppercase, first.isASCII, key.count <= 40, !reserved.contains(key) else { return false }
+        guard let first = key.first, first.isUppercase, first.isASCII, key.count <= 40, !Self.reservedKeys.contains(key),
+              !Self.reservedPrefixes.contains(where: key.hasPrefix) else { return false }
         return key.allSatisfy { $0.isASCII && ($0.isUppercase || $0.isNumber || $0 == "_") }
     }
 

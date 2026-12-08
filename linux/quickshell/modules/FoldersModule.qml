@@ -144,6 +144,7 @@ ColumnLayout {
                             addField.visible = false;
                         }
                         onActiveFocusChanged: if (!activeFocus) addField.visible = false
+                        Keys.onShortcutOverride: e => e.accepted = (e.key === Qt.Key_Escape)   // Esc cancels the field, not the panel
                         Keys.onEscapePressed: e => { addField.visible = false; e.accepted = true; }
                     }
                 }

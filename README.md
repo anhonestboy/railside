@@ -102,13 +102,14 @@ compositors (developed on Hyprland, on Fedora Asahi Remix). The `railside` CLI a
 are the same as on the Mac.
 
 ```sh
-git clone https://github.com/anhonestboy/railside && cd railside
-linux/install.sh
+curl -fsSL https://raw.githubusercontent.com/anhonestboy/railside/main/linux/get.sh | sh
 ```
 
-Requirements, start at login, keyboard shortcuts and what differs from the Mac:
-[linux/quickshell/README.md](linux/quickshell/README.md). It's a beta: tested on one machine so
-far, and there are no prebuilt packages yet.
+It installs the prebuilt release for x86_64 or aarch64 in your home folder (no `sudo`); run it
+again to update. It needs [Quickshell](https://quickshell.org) 0.3 (Fedora: `sudo dnf install
+quickshell`). Requirements, start at login, keyboard shortcuts, building from source and what
+differs from the Mac: [linux/quickshell/README.md](linux/quickshell/README.md). It's a beta,
+tested on Fedora Asahi Remix with Hyprland so far: reports from other setups are welcome.
 
 ## Privacy
 

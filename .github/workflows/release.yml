@@ -1,7 +1,7 @@
 name: Release
 
 # Push a tag like v0.2.0 to build a universal, signed and notarized Railside.app
-# and attach the zip to a GitHub release.
+# and the Linux archives (x86_64, aarch64), and attach them to a GitHub release.
 #
 # Required secrets (Settings → Secrets → Actions):
 #   DEVELOPER_ID_P12          base64 of the "Developer ID Application" certificate (.p12)
@@ -18,7 +18,27 @@ permissions:
   contents: write
 
 jobs:
+  linux:
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    container: swift:6.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package
+        run: linux/package.sh "${GITHUB_REF_NAME#v}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: railside-linux-${{ matrix.arch }}
+          path: dist/railside-linux-*
+
   release:
+    needs: linux
     runs-on: macos-15
     env:
       # `secrets` can't be used in step `if:` conditions, so expose flags as env.
@@ -94,6 +114,13 @@ jobs:
           EOF
           cat dist/appcast.xml
 
+      - name: Linux archives
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: railside-linux-*
+          merge-multiple: true
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -112,9 +139,12 @@ jobs:
             echo '  Not notarized yet: on first launch macOS blocks it — go to System Settings → Privacy & Security → **Open Anyway**,'
             echo '  or run `xattr -dr com.apple.quarantine /Applications/Railside.app` once.'
             echo
+            echo '- **Linux (beta)** — x86_64 and aarch64, per user, no sudo; needs Quickshell on a Wayland compositor:'
+            echo '  `curl -fsSL https://raw.githubusercontent.com/anhonestboy/railside/main/linux/get.sh | sh`'
+            echo
             echo "sha256 · zip \`$ZIP_SHA\` · dmg \`$DMG_SHA\`"
           } >> notes.md
-          ASSETS=("dist/Railside-$VERSION.zip" "dist/Railside-$VERSION.dmg")
+          ASSETS=("dist/Railside-$VERSION.zip" "dist/Railside-$VERSION.dmg" dist/railside-linux-*.tar.gz dist/railside-linux-*.tar.gz.sha256)
           [[ -f dist/appcast.xml ]] && ASSETS+=("dist/appcast.xml")
           gh release create "$GITHUB_REF_NAME" "${ASSETS[@]}" \
             --title "Railside $VERSION" --notes-file notes.md
