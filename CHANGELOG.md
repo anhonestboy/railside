@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format follows
   changed (GitHub's CDN served an older index). The catalog and its files are now read from the
   latest commit, so they always match.
 - Settings → Plugins: long plugin names no longer wrap next to the buttons.
+- With many rings the rail was taller than the open panel, and the top and bottom rings stuck out
+  of its outline: the panel now grows to the rail's height.
+- The rail never gets taller than the screen: rings that don't fit share the last one, as tabs
+  (Settings → Sections says so).
 
 ## [0.3.1] — 2026-12-08
 

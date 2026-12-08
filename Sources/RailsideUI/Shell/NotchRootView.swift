@@ -25,6 +25,7 @@ public struct NotchRootView: View {
         let expanded = state.isExpanded
         let gauges = state.railGauges(context)
         let railHeight = Metrics.railHeight(gauges: max(gauges.count, 1))
+        let openHeight = Metrics.expandedHeight(railHeight: railHeight)
 
         ZStack(alignment: alignment) {
             // In handle-only mode the window is a few points wide: don't lay out the rail at all,
@@ -43,14 +44,14 @@ public struct NotchRootView: View {
                             radius: expanded ? Metrics.expandedShadowRadius : Metrics.railShadowRadius,
                             x: -2 * direction, y: expanded ? 4 : 0)
                     .frame(width: expanded ? Metrics.expandedWidth : Metrics.railWidth,
-                           height: expanded ? Metrics.expandedHeight : railHeight)
+                           height: expanded ? openHeight : railHeight)
                     .animation(Motion.morph, value: expanded)
 
                 HStack(spacing: 0) {
                     if edge == .left { rail(gauges) }
                     if state.windowExpanded {
                         PanelContent(context: context)
-                            .frame(width: Metrics.panelWidth, height: Metrics.panelContentHeight)
+                            .frame(width: Metrics.panelWidth, height: openHeight - Metrics.railFlare * 2)
                             .opacity(expanded ? 1 : 0)
                             .blur(radius: expanded ? 0 : 10)
                             .scaleEffect(expanded ? 1 : 0.94, anchor: anchor)

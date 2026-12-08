@@ -374,3 +374,4 @@
 "Small" = "Piccola";
 "Whole edge" = "Tutto il bordo";
 "Show on the rail" = "Mostra sulla barra";
+"This screen fits %ld rings: the last sections share the last ring, as tabs. Link or hide some to choose which." = "Questo schermo contiene %ld anelli: le ultime sezioni condividono l'ultimo anello, come tab. Unisci o nascondi qualche sezione per scegliere quali.";

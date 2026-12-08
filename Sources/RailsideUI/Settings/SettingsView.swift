@@ -307,6 +307,16 @@ private struct SectionsPage: View {
             RailPreview(layout: layout)
         }
 
+        let rings = layout.groups(of: ModuleRegistry.all).count
+        let fit = NotchState.maxRings(on: NotchSettings.shared.screen)
+        if rings > fit {
+            Label(L("This screen fits %ld rings: the last sections share the last ring, as tabs. Link or hide some to choose which.", fit),
+                  systemImage: "exclamationmark.triangle")
+                .font(.system(size: 11.5))
+                .foregroundStyle(Theme.orange)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+
         HStack {
             Spacer()
             PillButton(title: L("Reset to defaults")) { layout.reset() }

@@ -1,3 +1,4 @@
+import AppKit
 import Observation
 import RailsideCore
 import SwiftUI
@@ -23,8 +24,19 @@ public final class NotchState {
     public private(set) var windowHandleOnly = false
     public let layout = ModuleLayout.shared
 
-    /// Rail slots, from the user's Sections setting (order, visibility, joined rings).
-    public var groups: [[any NotchModule]] { layout.groups(of: ModuleRegistry.all) }
+    /// Rail slots, from the user's Sections setting (order, visibility, joined rings). When there
+    /// are more than the screen can show, the last ones share the last ring (as tabs).
+    public var groups: [[any NotchModule]] {
+        let all = layout.groups(of: ModuleRegistry.all)
+        let limit = Self.maxRings(on: settings.screen)
+        guard all.count > limit else { return all }
+        return Array(all.prefix(limit - 1)) + [all.suffix(from: limit - 1).flatMap { $0 }]
+    }
+
+    /// Rings that fit on the screen the rail is on.
+    public static func maxRings(on screen: NSScreen?) -> Int {
+        Metrics.maxRings(screenHeight: (screen ?? NSScreen.main)?.visibleFrame.height ?? 900)
+    }
     /// Visible modules, in rail order.
     public var modules: [any NotchModule] { groups.flatMap { $0 } }
     /// Remembers the last tab used inside each group, keyed by the group's first module id.

@@ -99,6 +99,16 @@ enum Metrics {
         let content = CGFloat(gauges) * gaugeHeight + CGFloat(max(0, gauges - 1)) * gaugeSpacing
         return content + railVerticalPadding * 2 + railFlare * 2
     }
+
+    /// The open panel is as tall as the rail when the rail is taller (many rings), so the rings
+    /// never stick out of its outline.
+    static func expandedHeight(railHeight: CGFloat) -> CGFloat { max(expandedHeight, railHeight) }
+
+    /// How many rings fit on a screen this tall (visible frame, minus a small margin).
+    static func maxRings(screenHeight: CGFloat) -> Int {
+        let available = screenHeight - 24 - railVerticalPadding * 2 - railFlare * 2 + gaugeSpacing
+        return max(3, Int(available / (gaugeHeight + gaugeSpacing)))
+    }
 }
 
 /// Every animation in the app lives here, so motion stays consistent.
