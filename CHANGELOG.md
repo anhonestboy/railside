@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] — 2026-12-09
+
 ### Fixed
 - Settings → Plugins: with longer labels (Italian) the buttons of an installed plugin wrapped one
   letter per line. They keep their width now, Remove is a trash icon (it still asks first) and the
@@ -166,7 +168,9 @@ First public release.
 - English and Italian localizations.
 - Homebrew formula and cask templates, CI and release workflows.
 
-[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/anhonestboy/railside/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/anhonestboy/railside/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/anhonestboy/railside/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/anhonestboy/railside/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/anhonestboy/railside/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/anhonestboy/railside/compare/v0.2.1...v0.3.0
