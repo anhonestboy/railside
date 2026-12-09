@@ -120,6 +120,13 @@ private struct InstalledRow: View {
     private var hasSettings: Bool { !(plugin.manifest?.settings ?? []).isEmpty }
     private var editing: Bool { hasSettings && catalog.editingSettings == plugin.id }
 
+    /// The catalog entry for this plugin, when the catalog has a newer version.
+    private var updateEntry: PluginCatalog.Entry? {
+        guard let entry = catalog.entries.first(where: { $0.id == plugin.id }),
+              case .installed(let updateAvailable, _) = catalog.state(of: entry), updateAvailable else { return nil }
+        return entry
+    }
+
     var body: some View {
         let evaluation = plugin.evaluate(now: store.now)
         VStack(spacing: 0) {
@@ -140,18 +147,32 @@ private struct InstalledRow: View {
                         Text(message.text).font(.system(size: 11)).foregroundStyle(Theme.red)
                     }
                 }
-                .layoutPriority(1)
-                Spacer(minLength: 8)
-                IconButton(symbol: "folder", help: L("Show the plugin folder")) {
-                    NSWorkspace.shared.activateFileViewerSelecting([plugin.directory])
-                }
-                if hasSettings {
-                    PillButton(title: editing ? L("Close") : L("Settings")) {
-                        catalog.editingSettings = editing ? nil : plugin.id
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // The buttons keep their natural width (Italian labels are longer); the name and
+                // description truncate instead of the labels wrapping one letter per line.
+                HStack(spacing: 8) {
+                    if let update = updateEntry {
+                        if catalog.installing.contains(plugin.id) {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            AccentPill(title: L("Update")) { Task { await catalog.install(update) } }
+                                .help(L("A newer version is in the catalog"))
+                        }
                     }
+                    if hasSettings {
+                        PillButton(title: editing ? L("Close") : L("Settings")) {
+                            catalog.editingSettings = editing ? nil : plugin.id
+                        }
+                    }
+                    IconButton(symbol: "folder", help: L("Show the plugin folder")) {
+                        NSWorkspace.shared.activateFileViewerSelecting([plugin.directory])
+                    }
+                    .help(L("Show the plugin folder"))
+                    IconButton(symbol: "eye", help: L("Show on the rail")) { state.open(plugin.moduleID) }
+                        .help(L("Show on the rail"))
+                    ConfirmButton(title: L("Remove"), confirmTitle: L("Move to Trash?"), symbol: "trash") { catalog.remove(plugin) }
                 }
-                IconButton(symbol: "eye", help: L("Show on the rail")) { state.open(plugin.moduleID) }
-                ConfirmButton(title: L("Remove"), confirmTitle: L("Move to Trash?")) { catalog.remove(plugin) }
+                .fixedSize()
             }
             .padding(.vertical, 10)
             .padding(.horizontal, 14)

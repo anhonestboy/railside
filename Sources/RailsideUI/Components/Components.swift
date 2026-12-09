@@ -162,6 +162,9 @@ struct ConfirmButton: View {
     var title: String
     var confirmTitle: String
     var destructive = true
+    /// When set, the idle button is this icon (with `title` as its tooltip) and only the
+    /// confirmation shows text: for rows that are short on room.
+    var symbol: String? = nil
     var action: () -> Void
     @State private var armed = false
 
@@ -178,15 +181,29 @@ struct ConfirmButton: View {
                 }
             }
         } label: {
-            Text(armed ? confirmTitle : title)
-                .font(.system(size: 11, weight: .semibold))
-                .padding(.horizontal, 9)
-                .padding(.vertical, 5)
-                .foregroundStyle(destructive ? Theme.red : .white)
-                .background(Capsule().fill(destructive ? Theme.red.opacity(armed ? 0.32 : 0.16) : Color.white.opacity(0.12)))
-                .animation(Motion.hover, value: armed)
+            Group {
+                if let symbol, !armed {
+                    Image(systemName: symbol)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .frame(width: 26, height: 26)
+                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(fill))
+                } else {
+                    Text(armed ? confirmTitle : title)
+                        .font(.system(size: 11, weight: .semibold))
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(fill))
+                }
+            }
+            .foregroundStyle(destructive ? Theme.red : .white)
+            .animation(Motion.hover, value: armed)
         }
         .buttonStyle(.plain)
+        .help(symbol != nil && !armed ? title : "")
+    }
+
+    private var fill: Color {
+        destructive ? Theme.red.opacity(armed ? 0.32 : 0.16) : Color.white.opacity(0.12)
     }
 }
 

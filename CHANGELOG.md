@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Settings → Plugins: with longer labels (Italian) the buttons of an installed plugin wrapped one
+  letter per line. They keep their width now, Remove is a trash icon (it still asks first) and the
+  name and description truncate.
+
+### Changed
+- Settings → Plugins: an installed plugin with a newer version in the catalog shows **Update** on
+  its own row, next to **Settings**, instead of only further down in the catalog.
+
 ## [0.4.0] — 2026-12-08
 
 ### Added
