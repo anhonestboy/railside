@@ -265,7 +265,13 @@ public final class PluginStore {
         content.subtitle = PluginText.stateLabel(evaluation.state)
         content.body = PluginText.headline(plugin, evaluation)
         content.userInfo = ["module": plugin.moduleID]
-        let request = UNNotificationRequest(identifier: "plugin-\(plugin.id)", content: content, trigger: nil)
+        Self.post(UNNotificationRequest(identifier: "plugin-\(plugin.id)", content: content, trigger: nil))
+    }
+
+    /// Off the main actor on purpose: UserNotifications calls back on its own queue, and a closure
+    /// written inside this @MainActor class would inherit that isolation and trap at runtime
+    /// (Swift 6 checks it). Crashed Railside on the first plugin notification, 0.3.0–0.4.1.
+    private nonisolated static func post(_ request: UNNotificationRequest) {
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }

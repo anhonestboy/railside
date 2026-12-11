@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.2] — 2026-12-11
+
+### Fixed
+- macOS: Railside quit as soon as a plugin sent its first notification (a plugin in error, stale
+  or stuck), often right after login. The notification callback ran off the main thread and the
+  Swift 6 runtime check stopped the app. Affected 0.3.0–0.4.1.
+- macOS: the same kind of crash could hit the old instance when restarting after a Homebrew update.
+
 ## [0.4.1] — 2026-12-09
 
 ### Fixed

@@ -191,7 +191,9 @@ public final class HomebrewUpdateDriver: UpdateDriver {
         let app = prefix.appendingPathComponent("opt/railside/Railside.app")
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
-        NSWorkspace.shared.openApplication(at: app, configuration: configuration) { _, _ in
+        // @Sendable: the completion runs on a background queue; without it the closure inherits
+        // @MainActor from this type and traps (same bug as PluginStore.post).
+        NSWorkspace.shared.openApplication(at: app, configuration: configuration) { @Sendable _, _ in
             Task { @MainActor in NSApp.terminate(nil) }
         }
     }
